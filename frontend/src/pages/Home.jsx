@@ -6,11 +6,11 @@ import Reveal from '../components/Reveal.jsx';
 import { NAV_HEIGHT } from '../components/Nav.jsx';
 import RwandaPhotos from '../components/RwandaPhotos.jsx';
 import PopularAreas from '../components/PopularAreas.jsx';
+import WhereThingsGetLost from '../components/WhereThingsGetLost.jsx';
 import StatsSection from '../components/StatsSection.jsx';
 import ItemCard from '../components/ItemCard.jsx';
 import HeroIllustration from '../components/HeroIllustration.jsx';
 
-import heroMain from '../assets/images/mizero_homepage_image_assets_crops/hero-main.jpg';
 import catPhone from '../assets/images/mizero_homepage_image_assets_crops/category-phone.jpg';
 import catWallet from '../assets/images/mizero_homepage_image_assets_crops/category-wallet.jpg';
 import catBackpack from '../assets/images/mizero_homepage_image_assets_crops/category-backpack..jpg';
@@ -23,11 +23,10 @@ export default function Home() {
   const navigate = useNavigate();
   const [recent, setRecent] = useState(null);
   const [heroQuery, setHeroQuery] = useState('');
-  // Hero image fallback chain: the photo dropped into public/images/, then
-  // the photo bundled with the app, then the SVG illustration.
-  const [heroStage, setHeroStage] = useState(0);
-  const heroSrc = ['/images/hero.jpg', heroMain][heroStage];
-  const heroPhoto = Boolean(heroSrc);
+  // Kigali skyline hero (public/images/hero/). Phones get the 1080px file,
+  // wider screens the 1920px one; if it can't load, the SVG takes over.
+  const [heroFailed, setHeroFailed] = useState(false);
+  const heroPhoto = !heroFailed;
   const [ctaPhoto, setCtaPhoto] = useState(true);
 
   useEffect(() => {
@@ -65,12 +64,20 @@ export default function Home() {
       >
         {heroPhoto ? (
           <div className="absolute inset-0">
-            <img
-              src={heroSrc}
-              alt={t('img_hero_alt')}
-              onError={() => setHeroStage((n) => n + 1)}
-              className="w-full h-full object-cover object-[68%_center]"
-            />
+            <picture>
+              <source media="(max-width: 767px)" srcSet="/images/hero/kigali-skyline-1080.jpg" />
+              <img
+                src="/images/hero/kigali-skyline-1920.jpg"
+                alt={t('img_hero_skyline_alt')}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                width="1920"
+                height="1075"
+                onError={() => setHeroFailed(true)}
+                className="w-full h-full object-cover object-[72%_center] md:object-center"
+              />
+            </picture>
             {/* Dark legibility gradient: strongest behind the text on the
                 left, easing off so the photo still reads on the right. */}
             <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/65 to-ink/15 md:via-ink/55 md:to-transparent" />
@@ -147,6 +154,12 @@ export default function Home() {
           </div>
         </div>
 
+        {heroPhoto && (
+          <span className="absolute bottom-6 right-6 md:right-8 z-10 inline-flex items-center gap-1.5 text-[11px] font-semibold text-white bg-ink/55 backdrop-blur px-2.5 py-1 rounded-full">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          {t('place_hero')}
+        </span>
+        )}
         <p className="hidden md:block absolute bottom-16 right-8 italic text-white/90 text-lg drop-shadow-sm" style={{ fontFamily: 'Georgia, serif' }}>
           {t('hero_caption')}
         </p>
@@ -220,8 +233,9 @@ export default function Home() {
 
       <Reveal as="div" className="mt-16"><StatsSection /></Reveal>
 
-      <div className="border-t border-line" />
       <Reveal as="div"><RwandaPhotos /></Reveal>
+
+      <Reveal as="div"><WhereThingsGetLost /></Reveal>
 
       <div className="border-t border-line" />
       <Reveal as="div"><PopularAreas /></Reveal>
@@ -274,13 +288,18 @@ export default function Home() {
             {ctaPhoto && (
               <>
                 <img
-                  src="/images/cta.jpg"
-                  alt={t('img_cta_alt')}
+                  src="/images/pages/cta-kigali-panorama.jpg"
+                  alt={t('alt_panorama')}
+                  decoding="async"
                   loading="lazy"
                   onError={() => setCtaPhoto(false)}
                   className="absolute inset-0 w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/60 to-ink/30" />
+                <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 text-[11px] font-semibold text-white bg-ink/55 backdrop-blur px-2.5 py-1 rounded-full">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          {t('place_panorama')}
+        </span>
               </>
             )}
             <div className="relative px-6 py-12 md:p-16 text-center text-white">

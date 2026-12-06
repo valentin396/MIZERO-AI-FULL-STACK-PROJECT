@@ -7,6 +7,8 @@ import ConfidenceRing from '../components/ConfidenceRing.jsx';
 import BreakdownBar from '../components/BreakdownBar.jsx';
 import VerificationForm from '../components/VerificationForm.jsx';
 import { styleFor } from '../lib/categories.js';
+import { displayPhoto } from '../lib/samplePhotos.js';
+import SampleBadge from '../components/SampleBadge.jsx';
 
 export default function MatchDetails() {
   const { id } = useParams();
@@ -144,14 +146,16 @@ export default function MatchDetails() {
 
 function ItemMini({ label, item, tone }) {
   const s = styleFor(item.category);
+  const photo = displayPhoto(item);
   return (
     <div className="card overflow-hidden">
       <div className="relative h-36" style={{ background: `linear-gradient(135deg, ${s.from}, ${s.to})` }}>
         <span className="absolute inset-0 grid place-items-center text-5xl" aria-hidden="true">{s.icon}</span>
-        {item.image_url && (
-          <img src={item.image_url} alt="" className="absolute inset-0 w-full h-full object-cover"
+        {photo && (
+          <img src={photo.src} alt="" loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover"
             onError={(e) => { e.currentTarget.style.display = 'none'; }} />
         )}
+        {photo?.sample && <SampleBadge />}
         <span className={`absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/90 ${tone === 'clay' ? 'text-clay' : 'text-blueinfo'}`}>{label}</span>
       </div>
       <div className="p-4">
