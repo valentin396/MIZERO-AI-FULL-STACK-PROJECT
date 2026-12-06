@@ -233,6 +233,9 @@ export const TRANSLATIONS = {
   cta_title: { en: 'Help someone get their things back', rw: 'Fasha umuntu gusubirana ibintu bye', fr: "Aidez quelqu'un à récupérer ses affaires" },
   cta_sub: { en: 'Every report makes the next match more likely. It takes less than a minute.', rw: "Buri raporo yongera amahirwe yo kubona ibihuye. Bifata munsi y'umunota umwe.", fr: "Chaque signalement rend la prochaine correspondance plus probable. Cela prend moins d'une minute." },
   cta_btn: { en: 'Make a report', rw: 'Andika raporo', fr: 'Faire un signalement' },
+
+  // Photo alt text and captions (photos-redesign)
+  img_hero_skyline_alt: { en: 'Kigali skyline at golden hour, with the Convention Centre dome, city towers and green terraced hills', rw: "Ishusho ya Kigali ku mugoroba, igaragaza inyubako ya Convention Centre, inzu ndende z'umujyi n'imisozi itoshye", fr: 'Vue de Kigali au coucher du soleil, avec le dôme du Convention Centre, les tours de la ville et les collines vertes en terrasses' },
 };
 
 export function translate(key, lang) {

@@ -10,7 +10,6 @@ import StatsSection from '../components/StatsSection.jsx';
 import ItemCard from '../components/ItemCard.jsx';
 import HeroIllustration from '../components/HeroIllustration.jsx';
 
-import heroMain from '../assets/images/mizero_homepage_image_assets_crops/hero-main.jpg';
 import catPhone from '../assets/images/mizero_homepage_image_assets_crops/category-phone.jpg';
 import catWallet from '../assets/images/mizero_homepage_image_assets_crops/category-wallet.jpg';
 import catBackpack from '../assets/images/mizero_homepage_image_assets_crops/category-backpack..jpg';
@@ -23,11 +22,10 @@ export default function Home() {
   const navigate = useNavigate();
   const [recent, setRecent] = useState(null);
   const [heroQuery, setHeroQuery] = useState('');
-  // Hero image fallback chain: the photo dropped into public/images/, then
-  // the photo bundled with the app, then the SVG illustration.
-  const [heroStage, setHeroStage] = useState(0);
-  const heroSrc = ['/images/hero.jpg', heroMain][heroStage];
-  const heroPhoto = Boolean(heroSrc);
+  // Kigali skyline hero (public/images/hero/). Phones get the 1080px file,
+  // wider screens the 1920px one; if it can't load, the SVG takes over.
+  const [heroFailed, setHeroFailed] = useState(false);
+  const heroPhoto = !heroFailed;
   const [ctaPhoto, setCtaPhoto] = useState(true);
 
   useEffect(() => {
@@ -65,12 +63,20 @@ export default function Home() {
       >
         {heroPhoto ? (
           <div className="absolute inset-0">
-            <img
-              src={heroSrc}
-              alt={t('img_hero_alt')}
-              onError={() => setHeroStage((n) => n + 1)}
-              className="w-full h-full object-cover object-[68%_center]"
-            />
+            <picture>
+              <source media="(max-width: 767px)" srcSet="/images/hero/kigali-skyline-1080.jpg" />
+              <img
+                src="/images/hero/kigali-skyline-1920.jpg"
+                alt={t('img_hero_skyline_alt')}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                width="1920"
+                height="1075"
+                onError={() => setHeroFailed(true)}
+                className="w-full h-full object-cover object-[72%_center] md:object-center"
+              />
+            </picture>
             {/* Dark legibility gradient: strongest behind the text on the
                 left, easing off so the photo still reads on the right. */}
             <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/65 to-ink/15 md:via-ink/55 md:to-transparent" />
