@@ -5,7 +5,7 @@ import { useAuth } from '../services/auth.jsx';
 import { useLanguage } from '../services/language.jsx';
 import ConfidenceRing from '../components/ConfidenceRing.jsx';
 import BreakdownBar from '../components/BreakdownBar.jsx';
-import VerificationForm from '../components/VerificationForm.jsx';
+import VerificationPanel from '../components/VerificationPanel.jsx';
 import { styleFor } from '../lib/categories.js';
 import { isDocument } from '../lib/samplePhotos.js';
 import ItemPhoto from '../components/ItemPhoto.jsx';
@@ -112,14 +112,8 @@ export default function MatchDetails() {
               {match.contact.phone && <p className="text-sm">{match.contact.phone}</p>}
               {match.contact.email && <p className="text-sm">{match.contact.email}</p>}
             </div>
-          ) : match.status === 'confirmed' && match.verification?.required && isClaimant ? (
-            <VerificationForm matchId={id} onPassed={() => refresh()} />
           ) : match.status === 'confirmed' && match.verification?.required ? (
-            <div className="rounded-xl border border-line bg-paper p-4">
-              <p className="text-sm font-bold mb-1">{t('verify_waiting_title')}</p>
-              <p className="text-sm text-ink/60 mb-2">{t('verify_waiting_sub')}</p>
-              <p className="text-xs text-ink/50">{match.verification.correct}/{match.verification.total}</p>
-            </div>
+            <VerificationPanel matchId={id} onChange={() => refresh()} />
           ) : match.status === 'confirmed' ? (
             <p className="text-sm text-ink/50">Loading contact details…</p>
           ) : (
