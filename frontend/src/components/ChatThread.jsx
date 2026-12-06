@@ -149,6 +149,11 @@ export default function ChatThread({ conversationId, onRead }) {
         </div>
       )}
       {error && <p className="px-6 py-1.5 text-xs text-clay bg-clay/5">{error}</p>}
+      {conv.closed ? (
+        <p role="status" className="px-4 sm:px-6 py-3 border-t border-line bg-paper text-sm text-ink/60 text-center">
+          {t('chat_report_unavailable')}
+        </p>
+      ) : (
       <form onSubmit={send} className="flex items-end gap-2 px-3 sm:px-5 py-3 border-t border-line bg-white">
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickFile} />
         <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading}
@@ -160,6 +165,7 @@ export default function ChatThread({ conversationId, onRead }) {
           placeholder={t('chat_placeholder')} className="input resize-none max-h-32 flex-1" />
         <button type="submit" disabled={sending || (!text.trim() && !photo)} className="btn-primary !px-4 h-10 shrink-0">{t('chat_send')} ➤</button>
       </form>
+      )}
     </div>
   );
 }
