@@ -8,6 +8,10 @@ const CREDITS = [
   ['Faustin Nkurunziza, Nduwa Siachaba, Jax, Christian Nzayisenga / Pexels', 'https://www.pexels.com'],
   ['Protais Benjamin Mugenzi, Aleksandrs Karevs, charlesdeluvio, David Švihovec, Jakob Owens, Oliur, Sayan Majhi, Shutter Speed / Unsplash', 'https://unsplash.com'],
   ['PAKUTASO', 'https://www.pakutaso.com'],
+  ['Rwanda Nziza', null],
+  ['LesFreslonBaladeurs', null],
+  ['RCA', null],
+  ['Wikimedia Commons', 'https://commons.wikimedia.org'],
 ];
 
 export default function Footer() {
@@ -62,9 +66,11 @@ export default function Footer() {
           <p className="mt-2 text-[11px] leading-relaxed text-white/35">
             {t('footer_photo_credits')}:{' '}
             {CREDITS.map(([name, href], i) => (
-              <span key={href}>
+              <span key={name}>
                 {i > 0 && ' · '}
-                <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-white/70 underline-offset-2 hover:underline">{name}</a>
+                {href ? (
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-white/70 underline-offset-2 hover:underline">{name}</a>
+                ) : name}
               </span>
             ))}
             . {t('footer_photo_privacy')}

@@ -7,6 +7,11 @@ import { useLanguage } from '../services/language.jsx';
 const AREA_PHOTOS = {
   Gasabo: { src: '/images/areas/kigali-convention-centre.jpg', alt: 'alt_kcc', caption: 'place_kcc', position: 'center 62%' },
   Nyarugenge: { src: '/images/areas/kigali-city-centre.jpg', alt: 'alt_city_centre', caption: 'place_city_centre', position: 'center' },
+  Musanze: { src: '/images/areas/musanze.jpg', alt: 'alt_musanze', caption: 'place_musanze', position: 'center 30%' },
+  Rubavu: { src: '/images/areas/rubavu.jpg', alt: 'alt_rubavu', caption: 'place_rubavu', position: 'center 55%' },
+  Kicukiro: { src: '/images/areas/kicukiro.jpg', alt: 'alt_kicukiro', caption: 'place_kicukiro', position: 'center 70%' },
+  // Photo is not identified as a specific Nyagatare place, so no caption.
+  Nyagatare: { src: '/images/areas/nyagatare.jpg', alt: 'alt_nyagatare', caption: null, position: 'center' },
 };
 
 export default function PopularAreas() {
@@ -42,7 +47,7 @@ export default function PopularAreas() {
                 )}
                 <div className="absolute inset-x-0 bottom-0 p-4 text-white">
                   <p className="text-xl font-extrabold leading-tight">{a.location}</p>
-                  {photo && <p className="text-xs text-white/80 truncate">{t(photo.caption)}</p>}
+                  {photo?.caption && <p className="text-xs text-white/80 truncate">{t(photo.caption)}</p>}
                 </div>
               </div>
               <div className="p-4 flex items-center gap-3">
