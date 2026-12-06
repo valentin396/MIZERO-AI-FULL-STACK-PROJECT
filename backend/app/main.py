@@ -35,6 +35,11 @@ def _add_missing_columns():
         if "verification_questions" not in existing:
             with engine.begin() as conn:
                 conn.execute(text("ALTER TABLE items ADD COLUMN verification_questions TEXT"))
+        # Soft delete. Nullable with no default, so on Postgres/Neon this is a
+        # metadata-only change: instant, no table rewrite, existing rows NULL.
+        if "deleted_at" not in existing:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE items ADD COLUMN deleted_at TIMESTAMP WITH TIME ZONE"))
 
     if "chat_sessions" in table_names:
         existing = {c["name"] for c in inspector.get_columns("chat_sessions")}

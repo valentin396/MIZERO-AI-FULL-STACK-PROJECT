@@ -139,7 +139,13 @@ class VerificationAnswerBatch(BaseModel):
 
 class ChatMessageIn(BaseModel):
     session_id: Optional[int] = None
-    message: str
+    message: str = ""
+    # A photo already uploaded through /api/upload (checked in the router).
+    image_url: Optional[str] = Field(default=None, max_length=500)
+    image_hash: Optional[str] = Field(default=None, max_length=64)
+    # The UI language, used for replies when the message is too short to
+    # detect a language from (e.g. a photo with one word).
+    lang: Optional[str] = Field(default=None, max_length=5)
 
 
 class ChatMessageOut(BaseModel):
@@ -154,6 +160,12 @@ class ChatMessageOut(BaseModel):
     # which words drove the detected language/action/category/location.
     search_results: Optional[list[dict]] = None
     nlu_explain: Optional[list[str]] = None
+    # Photo report flow (app/photo_report.py): reply_key is an i18n key the
+    # frontend translates into `lang`; report_draft feeds the summary card.
+    reply_key: Optional[str] = None
+    reply_params: Optional[dict] = None
+    lang: Optional[str] = None
+    report_draft: Optional[dict] = None
 
 
 # --- Notifications ---

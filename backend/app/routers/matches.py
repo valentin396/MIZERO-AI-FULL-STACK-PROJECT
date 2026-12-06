@@ -15,7 +15,8 @@ router = APIRouter(prefix="/api/matches", tags=["matches"])
 def list_matches(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     my_item_ids = [i.id for i in db.query(Item).filter(Item.user_id == user.id).all()]
     matches = db.query(Match).filter(
-        (Match.lost_item_id.in_(my_item_ids)) | (Match.found_item_id.in_(my_item_ids))
+        (Match.lost_item_id.in_(my_item_ids)) | (Match.found_item_id.in_(my_item_ids)),
+        Match.status != "closed",  # one side's report was deleted
     ).order_by(Match.final_score.desc()).all()
 
     out = []
@@ -32,10 +33,12 @@ def list_matches(db: Session = Depends(get_db), user: User = Depends(get_current
 @router.get("/{match_id}")
 def get_match(match_id: int, db: Session = Depends(get_db), user: Optional[User] = Depends(get_current_user_optional)):
     m = db.query(Match).filter(Match.id == match_id).first()
-    if not m:
+    if not m or m.status == "closed":
         raise HTTPException(status_code=404, detail="Not found")
     lost = db.query(Item).filter(Item.id == m.lost_item_id).first()
     found = db.query(Item).filter(Item.id == m.found_item_id).first()
+    if not lost or not found:
+        raise HTTPException(status_code=404, detail="Not found")
 
     verification = None
     contact = None
@@ -64,11 +67,13 @@ def get_match(match_id: int, db: Session = Depends(get_db), user: Optional[User]
 @router.patch("/{match_id}")
 def update_match(match_id: int, payload: MatchStatusUpdate, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     m = db.query(Match).filter(Match.id == match_id).first()
-    if not m:
+    if not m or m.status == "closed":
         raise HTTPException(status_code=404, detail="Not found")
 
     lost = db.query(Item).filter(Item.id == m.lost_item_id).first()
     found = db.query(Item).filter(Item.id == m.found_item_id).first()
+    if not lost or not found:
+        raise HTTPException(status_code=404, detail="Not found")
     if user.id not in (lost.user_id, found.user_id):
         raise HTTPException(status_code=403, detail="You can only act on matches involving your own reports.")
 
