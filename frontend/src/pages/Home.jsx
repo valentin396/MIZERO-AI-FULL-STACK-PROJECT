@@ -8,6 +8,7 @@ import RwandaPhotos from '../components/RwandaPhotos.jsx';
 import PopularAreas from '../components/PopularAreas.jsx';
 import StatsSection from '../components/StatsSection.jsx';
 import ItemCard from '../components/ItemCard.jsx';
+import HeroIllustration from '../components/HeroIllustration.jsx';
 
 import heroMain from '../assets/images/mizero_homepage_image_assets_crops/hero-main.jpg';
 import catPhone from '../assets/images/mizero_homepage_image_assets_crops/category-phone.jpg';
@@ -22,6 +23,12 @@ export default function Home() {
   const navigate = useNavigate();
   const [recent, setRecent] = useState(null);
   const [heroQuery, setHeroQuery] = useState('');
+  // Hero image fallback chain: the photo dropped into public/images/, then
+  // the photo bundled with the app, then the SVG illustration.
+  const [heroStage, setHeroStage] = useState(0);
+  const heroSrc = ['/images/hero.jpg', heroMain][heroStage];
+  const heroPhoto = Boolean(heroSrc);
+  const [ctaPhoto, setCtaPhoto] = useState(true);
 
   useEffect(() => {
     api.get('/items').then((res) => setRecent(res.data.slice(0, 6))).catch(() => setRecent([]));
@@ -52,21 +59,31 @@ export default function Home() {
   return (
     <div>
       {/* ===== Hero ===== */}
-      <section className="relative overflow-hidden" style={{ marginTop: -NAV_HEIGHT }}>
-        <div className="absolute inset-0">
-          <img
-            src={heroMain}
-            alt=""
-            className="w-full h-full object-cover object-[68%_center]"
-          />
-          {/* Legibility scrim: strong on the left where text sits, fading
-              toward the subject on the right so the photo stays visible
-              and uncovered. */}
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/75 to-white/10 md:via-white/60 md:to-transparent" />
-          {/* Extra band at the very top so the transparent nav stays legible
-              regardless of what's behind it (sky/mountains here). */}
-          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/25 to-transparent" />
-        </div>
+      <section
+        className={`relative overflow-hidden rounded-b-[2rem] md:rounded-b-[3rem] ${heroPhoto ? 'bg-ink' : 'hero-bg'}`}
+        style={{ marginTop: -NAV_HEIGHT }}
+      >
+        {heroPhoto ? (
+          <div className="absolute inset-0">
+            <img
+              src={heroSrc}
+              alt={t('img_hero_alt')}
+              onError={() => setHeroStage((n) => n + 1)}
+              className="w-full h-full object-cover object-[68%_center]"
+            />
+            {/* Dark legibility gradient: strongest behind the text on the
+                left, easing off so the photo still reads on the right. */}
+            <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/65 to-ink/15 md:via-ink/55 md:to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink/60 to-transparent" />
+          </div>
+        ) : (
+          <div className="hidden lg:block absolute right-6 xl:right-[max(1.5rem,calc((100vw-72rem)/2))] top-28 w-[44%] max-w-[520px]">
+            <HeroIllustration />
+          </div>
+        )}
+        {/* Extra band at the very top so the transparent nav stays legible
+            regardless of what's behind it. */}
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/30 to-transparent pointer-events-none" />
 
         {/* Floating accents — separate animated elements over the flat
             photo, since the icon cards baked into hero-main.jpg can't move
@@ -87,17 +104,17 @@ export default function Home() {
 
             <Reveal delay={100}>
               <h1 className="text-4xl md:text-6xl font-extrabold leading-[1.05] mb-5">
-                <span className="text-ink">{t('hero_line1')}</span><br />
-                <span className="text-hills">{t('hero_line2')}</span>
+                <span className={heroPhoto ? 'text-white' : 'text-ink'}>{t('hero_line1')}</span><br />
+                <span className={heroPhoto ? 'text-hills-light' : 'text-hills'}>{t('hero_line2')}</span>
               </h1>
             </Reveal>
 
             <Reveal delay={200}>
-              <p className="text-lg text-ink/70 max-w-md mb-3 leading-relaxed">{t('hero_sub')}</p>
+              <p className={`text-lg max-w-md mb-3 leading-relaxed ${heroPhoto ? 'text-white/85' : 'text-ink/70'}`}>{t('hero_sub')}</p>
             </Reveal>
 
             <Reveal delay={300}>
-              <p className="text-xs font-semibold uppercase tracking-wider text-ink/50 mb-8 inline-block border-b-2 border-hills pb-1">
+              <p className={`text-xs font-semibold uppercase tracking-wider mb-8 inline-block border-b-2 pb-1 ${heroPhoto ? 'text-white/75 border-hills-light' : 'text-ink/50 border-hills'}`}>
                 {t('hero_tag')}
               </p>
             </Reveal>
@@ -121,7 +138,7 @@ export default function Home() {
             </Reveal>
 
             <Reveal delay={500}>
-              <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-ink/70">
+              <div className={`flex flex-wrap gap-x-6 gap-y-3 text-sm ${heroPhoto ? 'text-white/85' : 'text-ink/70'}`}>
                 <span className="flex items-center gap-1.5 font-medium"><ShieldIcon /> {t('trust_safe')}</span>
                 <span className="flex items-center gap-1.5 font-medium"><BoltIcon /> {t('trust_fast')}</span>
                 <span className="flex items-center gap-1.5 font-medium"><UsersIcon /> {t('trust_community')}</span>
@@ -130,7 +147,7 @@ export default function Home() {
           </div>
         </div>
 
-        <p className="hidden md:block absolute bottom-6 right-8 italic text-white/90 text-lg drop-shadow-sm" style={{ fontFamily: 'Georgia, serif' }}>
+        <p className="hidden md:block absolute bottom-16 right-8 italic text-white/90 text-lg drop-shadow-sm" style={{ fontFamily: 'Georgia, serif' }}>
           {t('hero_caption')}
         </p>
       </section>
@@ -248,6 +265,31 @@ export default function Home() {
             ))}
           </div>
         )}
+      </section>
+
+      {/* ===== Closing call to action ===== */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-hills to-hills-dark shadow-lift">
+            {ctaPhoto && (
+              <>
+                <img
+                  src="/images/cta.jpg"
+                  alt={t('img_cta_alt')}
+                  loading="lazy"
+                  onError={() => setCtaPhoto(false)}
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/60 to-ink/30" />
+              </>
+            )}
+            <div className="relative px-6 py-12 md:p-16 text-center text-white">
+              <h2 className="text-3xl md:text-4xl font-extrabold mb-3">{t('cta_title')}</h2>
+              <p className="text-white/85 mb-7 max-w-lg mx-auto">{t('cta_sub')}</p>
+              <Link to="/report" className="btn bg-white text-hills-dark hover:bg-sun !px-7 !py-3.5 text-base">{t('cta_btn')}</Link>
+            </div>
+          </div>
+        </Reveal>
       </section>
     </div>
   );

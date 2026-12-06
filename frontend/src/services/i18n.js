@@ -225,6 +225,14 @@ export const TRANSLATIONS = {
   match_msg_owner: { en: 'Message the owner', rw: 'Andikira nyiracyo', fr: 'Écrire au propriétaire' },
   match_opening: { en: 'Opening…', rw: 'Birafunguka…', fr: 'Ouverture…' },
   match_chat_error: { en: 'Could not open the chat.', rw: 'Ntibyakunze gufungura ikiganiro.', fr: "Impossible d'ouvrir la discussion." },
+
+  // Home photos + closing call to action
+  img_hero_alt: { en: 'People in Kigali with everyday items like a phone, a bag and keys', rw: "Abantu i Kigali bafite ibintu bya buri munsi nka telefoni, isakoshi n'urufunguzo", fr: 'Des personnes à Kigali avec des objets du quotidien : téléphone, sac et clés' },
+  img_cta_alt: { en: 'Neighbours in Rwanda handing back a lost item', rw: 'Abaturanyi mu Rwanda basubiza ikintu cyari cyatakaye', fr: 'Des voisins au Rwanda rendant un objet perdu' },
+  img_community_alt: { en: 'Community life in Rwanda', rw: "Ubuzima bw'abaturage mu Rwanda", fr: 'La vie communautaire au Rwanda' },
+  cta_title: { en: 'Help someone get their things back', rw: 'Fasha umuntu gusubirana ibintu bye', fr: "Aidez quelqu'un à récupérer ses affaires" },
+  cta_sub: { en: 'Every report makes the next match more likely. It takes less than a minute.', rw: "Buri raporo yongera amahirwe yo kubona ibihuye. Bifata munsi y'umunota umwe.", fr: "Chaque signalement rend la prochaine correspondance plus probable. Cela prend moins d'une minute." },
+  cta_btn: { en: 'Make a report', rw: 'Andika raporo', fr: 'Faire un signalement' },
 };
 
 export function translate(key, lang) {
