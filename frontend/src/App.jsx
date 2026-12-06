@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Nav, { NAV_HEIGHT } from './components/Nav.jsx';
 import Footer from './components/Footer.jsx';
 import FloatingChat from './components/FloatingChat.jsx';
@@ -28,8 +28,11 @@ import Notifications from './pages/Notifications.jsx';
 import Profile from './pages/Profile.jsx';
 import DashboardChat from './pages/DashboardChat.jsx';
 import DashboardSettings from './pages/DashboardSettings.jsx';
+import Messages from './pages/Messages.jsx';
 
 export default function App() {
+  // The floating AI chat bubble would sit on top of the message composer.
+  const inMessages = useLocation().pathname.startsWith('/dashboard/messages');
   return (
     <BackendWakeUp>
       <div className="flex flex-col min-h-screen">
@@ -63,13 +66,15 @@ export default function App() {
               <Route path="matches" element={<MatchesList />} />
               <Route path="notifications" element={<Notifications />} />
               <Route path="chat" element={<DashboardChat />} />
+              <Route path="messages" element={<Messages />} />
+              <Route path="messages/:id" element={<Messages />} />
               <Route path="profile" element={<Profile />} />
               <Route path="settings" element={<DashboardSettings />} />
             </Route>
           </Routes>
         </main>
-        <Footer />
-        <FloatingChat />
+        {!inMessages && <Footer />}
+        {!inMessages && <FloatingChat />}
       </div>
     </BackendWakeUp>
   );

@@ -29,3 +29,15 @@ export const STATUS_STYLE = {
   RECOVERED: 'bg-hills/10 text-hills',
   CLOSED: 'bg-ink/5 text-ink/50',
 };
+
+// Relative time for chat lists. Takes the language context's t() so the
+// labels follow the language switcher; older dates use the browser locale.
+export function timeAgo(iso, t, lang = 'en') {
+  if (!iso) return '';
+  const d = new Date(/Z|[+-]\d\d:?\d\d$/.test(iso) ? iso : iso + 'Z');
+  const s = Math.max(1, Math.floor((Date.now() - d.getTime()) / 1000));
+  if (s < 60) return t('time_just_now');
+  if (s < 3600) return t('time_min_ago').replace('{n}', Math.floor(s / 60));
+  if (s < 86400) return t('time_h_ago').replace('{n}', Math.floor(s / 3600));
+  return d.toLocaleDateString(lang, { day: 'numeric', month: 'short' });
+}

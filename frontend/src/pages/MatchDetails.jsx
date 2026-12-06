@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../services/auth.jsx';
 import { useLanguage } from '../services/language.jsx';
@@ -14,6 +14,9 @@ export default function MatchDetails() {
   const { t } = useLanguage();
   const [match, setMatch] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const [chatError, setChatError] = useState('');
+  const navigate = useNavigate();
 
   useEffect(() => {
     refresh();
@@ -27,6 +30,24 @@ export default function MatchDetails() {
 
   const isOwner = user && (match.lost_item.user_id === user.id || match.found_item.user_id === user.id);
   const isClaimant = user && match.lost_item.user_id === user.id;
+
+  // Lost-report owner talks to the finder, and vice versa. Chat stays
+  // in-app; contact details are still only released by the flow below.
+  const isLostOwner = user && match.lost_item.user_id === user.id;
+  const isFinder = user && match.found_item.user_id === user.id;
+  const canChat = (isLostOwner || isFinder) && !(isLostOwner && isFinder) && match.status !== 'rejected';
+
+  async function openChat() {
+    setOpening(true);
+    setChatError('');
+    try {
+      const res = await api.post('/conversations', { match_id: Number(id) });
+      navigate(`/dashboard/messages/${res.data.id}`);
+    } catch (e) {
+      setChatError(e.response?.data?.detail || t('match_chat_error'));
+      setOpening(false);
+    }
+  }
 
   async function act(status) {
     setSaving(true);
@@ -59,6 +80,22 @@ export default function MatchDetails() {
           <BreakdownBar label="Category Similarity" value={match.breakdown.category} />
         </div>
       </div>
+
+      {canChat && (
+        <div className="card p-6 mb-6">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-hills text-white grid place-items-center text-2xl shrink-0" aria-hidden="true">💬</div>
+            <div className="flex-1 min-w-0">
+              <h2 className="text-lg font-bold">{isLostOwner ? t('match_talk_finder') : t('match_talk_owner')}</h2>
+              <p className="text-sm text-ink/60 mb-4">{isLostOwner ? t('match_talk_finder_sub') : t('match_talk_owner_sub')}</p>
+              <button onClick={openChat} disabled={opening} className="btn-primary">
+                {opening ? t('match_opening') : isLostOwner ? t('match_msg_finder') : t('match_msg_owner')}
+              </button>
+              {chatError && <p className="text-sm text-clay mt-3">{chatError}</p>}
+            </div>
+          </div>
+        </div>
+      )}
 
       {isOwner ? (
         <div className="card p-6 bg-gradient-to-br from-white to-hills/5">
