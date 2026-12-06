@@ -188,6 +188,25 @@ def _mentioned(phrase: str | None, corpus: str) -> bool:
     return bool(phrase) and phrase.strip().lower() in corpus.lower()
 
 
+_LOST_RE = re.compile(r"\b(lost|nataye|natakaje|yatakaye|perdu|perdue|j'ai perdu)\b")
+_FOUND_RE = re.compile(r"\b(found|nabonye|natoraguye|trouvé|trouve|trouvée)\b")
+
+
+def status_from_text(text: str) -> str | None:
+    """LOST/FOUND from the user's words: the existing NLU cues first, then a
+    few extra en/rw/fr verbs it doesn't cover (e.g. 'nataye')."""
+    low = (text or "").lower()
+    action, _ = detect_action(low)
+    if action in ("lost", "found"):
+        return action.upper()
+    lost, found = _LOST_RE.search(low), _FOUND_RE.search(low)
+    if lost and not found:
+        return "LOST"
+    if found and not lost:
+        return "FOUND"
+    return None
+
+
 def build_draft(extracted: dict, corpus: str, today: date) -> dict:
     """Applies the code-level rules to the model's JSON. `corpus` is
     everything the user has typed in this chat (the only allowed source for
@@ -198,10 +217,8 @@ def build_draft(extracted: dict, corpus: str, today: date) -> dict:
     status = (_clean(extracted.get("status")) or "").upper()
     if status in ("LOST", "FOUND"):
         draft["status"] = status
-    else:
-        action, _ = detect_action(corpus.lower())
-        if action in ("lost", "found"):
-            draft["status"] = action.upper()
+    elif status_from_text(corpus):
+        draft["status"] = status_from_text(corpus)
 
     category = _clean(extracted.get("category"))
     match = next((c for c in CATEGORIES if category and c.lower() == category.lower()), None)
@@ -278,13 +295,7 @@ def apply_answer(field: str, answer: str, draft: dict) -> dict:
     low = text.lower()
     draft = dict(draft)
     if field == "status":
-        action, _ = detect_action(low)
-        if action in ("lost", "found"):
-            draft["status"] = action.upper()
-        elif re.search(r"\b(lost|nataye|natakaje|perdu)\b", low):
-            draft["status"] = "LOST"
-        elif re.search(r"\b(found|nabonye|trouv[ée])\b", low):
-            draft["status"] = "FOUND"
+        draft["status"] = status_from_text(text) or draft.get("status")
     elif field == "category":
         exact = next((c for c in CATEGORIES if c.lower() == low), None)
         draft["category"] = exact or detect_category(low)[0] or draft.get("category")
