@@ -5,7 +5,7 @@ import { useLanguage } from '../services/language.jsx';
 // Only districts we have a real, correctly-placed photo for get one; the
 // rest keep a clean branded card rather than a photo of somewhere else.
 const AREA_PHOTOS = {
-  Gasabo: { src: '/images/areas/kigali-convention-centre.jpg', alt: 'alt_kcc', caption: 'place_kcc', position: 'center 35%' },
+  Gasabo: { src: '/images/areas/kigali-convention-centre.jpg', alt: 'alt_kcc', caption: 'place_kcc', position: 'center 62%' },
   Nyarugenge: { src: '/images/areas/kigali-city-centre.jpg', alt: 'alt_city_centre', caption: 'place_city_centre', position: 'center' },
 };
 
@@ -30,7 +30,7 @@ export default function PopularAreas() {
           const photo = AREA_PHOTOS[a.location];
           return (
             <div key={a.location} className="card card-hover overflow-hidden">
-              <div className="relative h-40 overflow-hidden bg-gradient-to-br from-hills-light/80 to-hills-dark">
+              <div className={`relative overflow-hidden bg-gradient-to-br from-hills-light/80 to-hills-dark ${photo ? 'h-44' : 'h-24 sm:h-44'}`}>
                 {photo ? (
                   <>
                     <img src={photo.src} alt={t(photo.alt)} loading="lazy" decoding="async"

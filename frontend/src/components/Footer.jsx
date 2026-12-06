@@ -1,8 +1,18 @@
 import { Link } from 'react-router-dom';
 import Logo from './Logo.jsx';
+import { useLanguage } from '../services/language.jsx';
+
+// Photographers whose work appears on the site (see public/images/).
+const CREDITS = [
+  ['UN Photo', 'https://www.unmultimedia.org/photo/'],
+  ['Faustin Nkurunziza, Nduwa Siachaba, Jax, Christian Nzayisenga / Pexels', 'https://www.pexels.com'],
+  ['Protais Benjamin Mugenzi, Aleksandrs Karevs, charlesdeluvio, David Švihovec, Jakob Owens, Oliur, Sayan Majhi, Shutter Speed / Unsplash', 'https://unsplash.com'],
+  ['PAKUTASO', 'https://www.pakutaso.com'],
+];
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const { t } = useLanguage();
 
   return (
     <footer className="mt-auto bg-hills-dark text-white/80">
@@ -49,6 +59,16 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="max-w-6xl mx-auto px-6 py-4 text-xs text-white/45 text-center">
           © {year} MIZERO. A graduation project — not a commercial or law-enforcement service.
+          <p className="mt-2 text-[11px] leading-relaxed text-white/35">
+            {t('footer_photo_credits')}:{' '}
+            {CREDITS.map(([name, href], i) => (
+              <span key={href}>
+                {i > 0 && ' · '}
+                <a href={href} target="_blank" rel="noopener noreferrer" className="hover:text-white/70 underline-offset-2 hover:underline">{name}</a>
+              </span>
+            ))}
+            . {t('footer_photo_privacy')}
+          </p>
         </div>
       </div>
     </footer>

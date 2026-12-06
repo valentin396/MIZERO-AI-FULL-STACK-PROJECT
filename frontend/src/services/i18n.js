@@ -249,6 +249,8 @@ export const TRANSLATIONS = {
   place_city_view: { en: 'Kigali city view', rw: "Ishusho y'umujyi wa Kigali", fr: 'Vue sur la ville de Kigali' },
   place_hero: { en: 'Kigali skyline and Convention Centre', rw: 'Umujyi wa Kigali na Convention Centre', fr: 'Kigali et son Convention Centre' },
   sample_photo_badge: { en: 'Sample photo, not the actual item', rw: "Ifoto y'urugero, si ikintu nyirizina", fr: "Photo d'exemple, pas l'objet réel" },
+  footer_photo_credits: { en: 'Photos', rw: 'Amafoto', fr: 'Photos' },
+  footer_photo_privacy: { en: 'Faces and number plates in street photos are blurred.', rw: "Amasura n'ibirango by'imodoka mu mafoto yo mu muhanda byahishwe.", fr: "Les visages et les plaques d'immatriculation des photos de rue sont floutés." },
   place_panorama: { en: 'Kigali panorama', rw: 'Ishusho rusange ya Kigali', fr: 'Panorama de Kigali' },
   alt_nyabugogo: { en: 'Travellers with bags walking between white minibuses at a busy bus park', rw: 'Abagenzi bafite imizigo bagenda hagati ya za minibisi muri gare yuzuye abantu', fr: 'Des voyageurs avec leurs sacs entre des minibus blancs dans une gare routière animée' },
   alt_terminal: { en: 'Commuters queuing at numbered bus shelters, seen from above', rw: 'Abagenzi batonze umurongo aho bategera bisi hafite nimero, barebewe hejuru', fr: "Des usagers font la queue sous des abris de bus numérotés, vus d'en haut" },
