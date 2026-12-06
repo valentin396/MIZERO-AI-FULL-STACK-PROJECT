@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import { styleFor, STATUS_STYLE } from '../lib/categories.js';
+import { displayPhoto } from '../lib/samplePhotos.js';
+import SampleBadge from './SampleBadge.jsx';
 
 export const CATEGORY_EMOJI = {
   Smartphone: '📱', Laptop: '💻', Tablet: '📱', Earphones: '🎧', Smartwatch: '⌚',
@@ -29,6 +31,7 @@ function timeAgo(dateStr) {
 export default function ItemCard({ item }) {
   const statusClass = STATUS_STYLE[item.status] || STATUS_STYLE.CLOSED;
   const s = styleFor(item.category);
+  const photo = displayPhoto(item);
 
   return (
     <Link to={`/items/${item.id}`} className="card card-hover group block overflow-hidden">
@@ -36,15 +39,17 @@ export default function ItemCard({ item }) {
         <span className="absolute inset-0 flex items-center justify-center text-5xl select-none" aria-hidden="true">
           {CATEGORY_EMOJI[item.category] || s.icon}
         </span>
-        {item.image_url && (
+        {photo && (
           <img
-            src={item.image_url}
+            src={photo.src}
             alt=""
             loading="lazy"
+            decoding="async"
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             onError={(e) => { e.currentTarget.style.display = 'none'; }}
           />
         )}
+        {photo?.sample && <SampleBadge />}
         <span className={`absolute top-3 left-3 text-[11px] font-bold tracking-wide px-2.5 py-1 rounded-full backdrop-blur bg-white/85 ${statusClass.split(' ')[1]}`}>
           {item.status}
         </span>

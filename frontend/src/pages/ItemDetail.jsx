@@ -3,6 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import api from '../services/api';
 import { CATEGORY_EMOJI } from '../components/ItemCard.jsx';
 import { styleFor, STATUS_STYLE } from '../lib/categories.js';
+import { displayPhoto } from '../lib/samplePhotos.js';
+import SampleBadge from '../components/SampleBadge.jsx';
 
 export default function ItemDetail() {
   const { id } = useParams();
@@ -15,6 +17,7 @@ export default function ItemDetail() {
   if (!data) return <div className="max-w-5xl mx-auto px-6 py-16 text-ink/40">Loading…</div>;
   const { item, suggestions } = data;
   const s = styleFor(item.category);
+  const photo = displayPhoto(item);
 
   const rows = [
     ['Category', item.category],
@@ -31,10 +34,11 @@ export default function ItemDetail() {
           <span className="absolute inset-0 grid place-items-center text-8xl" aria-hidden="true">
             {CATEGORY_EMOJI[item.category] || s.icon}
           </span>
-          {item.image_url && (
-            <img src={item.image_url} alt="" className="absolute inset-0 w-full h-full object-cover"
+          {photo && (
+            <img src={photo.src} alt="" decoding="async" className="absolute inset-0 w-full h-full object-cover"
               onError={(e) => { e.currentTarget.style.display = 'none'; }} />
           )}
+          {photo?.sample && <SampleBadge className="bottom-3 right-3" />}
         </div>
         <div className="card p-6 mt-5">
           <h2 className="font-bold mb-2">Description</h2>
