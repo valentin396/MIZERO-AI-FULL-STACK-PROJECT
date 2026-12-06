@@ -1,8 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
+import { useLanguage } from '../services/language.jsx';
+
+// Same rule /api/upload enforces for the report form: images only, < 8 MB.
+const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 
 export default function ChatBot() {
+  const { t } = useLanguage();
   const [messages, setMessages] = useState([]);
   const [sessionId, setSessionId] = useState(null);
   const [input, setInput] = useState('');
@@ -16,6 +21,11 @@ export default function ChatBot() {
   const mediaRecorderRef = useRef(null);
   const chunksRef = useRef([]);
   const streamRef = useRef(null);
+  const fileInputRef = useRef(null);
+  // { url, hash } returned by /api/upload, kept so the report flow can attach it.
+  const [photo, setPhoto] = useState(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState(null);
 
   useEffect(() => { send('', true); }, []);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
@@ -25,7 +35,11 @@ export default function ChatBot() {
     if (!isFirst) setMessages((m) => [...m, { from: 'user', text }]);
     setLoading(true);
     try {
-      const res = await api.post('/chat', { session_id: sessionId, message: text });
+      const res = await api.post('/chat', {
+        session_id: sessionId,
+        message: text,
+        ...(photo ? { image_url: photo.url, image_hash: photo.hash } : {}),
+      });
       setSessionId(res.data.session_id);
       setMessages((m) => [...m, {
         from: 'bot', text: res.data.reply,
@@ -50,6 +64,28 @@ export default function ChatBot() {
     if (loading || done) return;
     setOptions(null);
     send(opt);
+  }
+
+  async function handlePhotoPick(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || done) return;
+    setPhotoError(null);
+    if (!file.type?.startsWith('image/')) { setPhotoError(t('chatbot_photo_type')); return; }
+    if (file.size > MAX_PHOTO_BYTES) { setPhotoError(t('chatbot_photo_size')); return; }
+
+    setUploadingPhoto(true);
+    try {
+      const form = new FormData();
+      form.append('file', file);
+      const res = await api.post('/upload', form);
+      setPhoto({ url: res.data.url, hash: res.data.hash });
+      setMessages((m) => [...m, { from: 'user', image: res.data.url }]);
+    } catch (err) {
+      setPhotoError(err.response?.data?.detail || t('chat_upload_failed'));
+    } finally {
+      setUploadingPhoto(false);
+    }
   }
 
   async function toggleRecording() {
@@ -110,9 +146,18 @@ export default function ChatBot() {
       <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
         {messages.map((m, i) => (
           <div key={i} className={`flex flex-col ${m.from === 'user' ? 'items-end' : 'items-start'}`}>
-            <div className={`max-w-[80%] px-4 py-2.5 text-sm whitespace-pre-line leading-relaxed ${m.from === 'user' ? 'bg-hills text-cream' : 'bg-paper text-ink border border-ink/10'}`}>
-              {m.text}
-            </div>
+            {m.image ? (
+              <figure className="max-w-[60%] bg-hills p-1.5">
+                <a href={m.image} target="_blank" rel="noopener noreferrer">
+                  <img src={m.image} alt={t('chat_shared_photo')} className="block max-h-48 w-auto object-cover" />
+                </a>
+                <figcaption className="text-[11px] text-cream/90 px-1 pt-1">{t('chatbot_photo_uploaded')}</figcaption>
+              </figure>
+            ) : (
+              <div className={`max-w-[80%] px-4 py-2.5 text-sm whitespace-pre-line leading-relaxed ${m.from === 'user' ? 'bg-hills text-cream' : 'bg-paper text-ink border border-ink/10'}`}>
+                {m.text}
+              </div>
+            )}
             {m.searchResults?.length > 0 && (
               <div className="max-w-[80%] mt-1.5 space-y-1.5 w-full">
                 {m.searchResults.map((r) => (
@@ -128,6 +173,7 @@ export default function ChatBot() {
           </div>
         ))}
         {loading && <p className="text-xs text-ink/40">MIZERO is typing…</p>}
+        {uploadingPhoto && <p className="text-xs text-ink/40 text-right">{t('chatbot_photo_uploading')}</p>}
         <div ref={bottomRef} />
       </div>
       {options && !done && (
@@ -143,7 +189,16 @@ export default function ChatBot() {
       {micError && (
         <p className="px-4 py-1.5 text-xs text-red-600 border-t border-ink/10 bg-red-50">{micError}</p>
       )}
+      {photoError && (
+        <p className="px-4 py-1.5 text-xs text-red-600 border-t border-ink/10 bg-red-50">{photoError}</p>
+      )}
       <form onSubmit={handleSubmit} className="border-t border-ink/10 flex items-stretch">
+        <input ref={fileInputRef} type="file" accept="image/*" onChange={handlePhotoPick} className="hidden" />
+        <button type="button" onClick={() => fileInputRef.current?.click()} disabled={done || uploadingPhoto}
+          title={t('chat_attach')} aria-label={t('chat_attach')}
+          className="px-3 flex items-center justify-center border-r border-ink/10 disabled:opacity-40 text-ink/50 hover:text-clay transition-colors">
+          {uploadingPhoto ? <Spinner /> : <PaperclipIcon />}
+        </button>
         <button type="button" onClick={toggleRecording} disabled={done || transcribing}
           title={recording ? 'Stop recording' : 'Record a voice message'}
           className={`px-3 flex items-center justify-center border-r border-ink/10 disabled:opacity-40 transition-colors ${recording ? 'text-red-600' : 'text-ink/50 hover:text-clay'}`}>
@@ -155,6 +210,15 @@ export default function ChatBot() {
         <button type="submit" disabled={done || loading} className="px-5 text-sm font-medium text-clay disabled:text-ink/30">Send</button>
       </form>
     </div>
+  );
+}
+
+function PaperclipIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+    </svg>
   );
 }
 
