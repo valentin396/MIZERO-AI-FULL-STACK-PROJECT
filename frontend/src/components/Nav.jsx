@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../services/auth.jsx';
 import { useLanguage } from '../services/language.jsx';
+import Logo from './Logo.jsx';
 
 const LANGS = [
   ['en', '🇬🇧', 'English'],
@@ -46,31 +47,22 @@ export default function Nav() {
     setMenuOpen(false);
   }
 
-  const linkColor = transparent ? 'text-white/90 hover:text-white' : 'text-ink hover:text-clay';
+  const linkColor = transparent ? 'text-white/90 hover:text-white' : 'text-ink/70 hover:text-hills';
   const iconColor = transparent ? 'text-white' : 'text-ink';
   const currentLang = LANGS.find(([code]) => code === lang) || LANGS[0];
 
   return (
     <header
       className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${
-        transparent ? 'bg-transparent' : 'bg-white shadow-sm border-b border-ink/10'
+        transparent ? 'bg-transparent' : 'bg-white/85 backdrop-blur-md shadow-soft border-b border-line'
       }`}
       style={{ height: NAV_HEIGHT }}
     >
-      <div className="max-w-6xl mx-auto px-6 h-full flex items-center justify-between gap-6">
+      <div className="rw-stripes h-1" />
+      <div className="max-w-6xl mx-auto px-6 h-[calc(100%-4px)] flex items-center justify-between gap-6">
         {/* Brand */}
         <Link to="/" onClick={closeMenu} className="flex items-center gap-2 shrink-0">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" className={transparent ? 'text-white' : 'text-hills'}>
-            <path
-              d="M12 2C7.86 2 4.5 5.36 4.5 9.5c0 5.5 7.5 12.5 7.5 12.5s7.5-7 7.5-12.5C19.5 5.36 16.14 2 12 2z"
-              fill="currentColor"
-            />
-            <circle cx="12" cy="9.5" r="2.75" fill={transparent ? '#0f172a' : 'white'} />
-          </svg>
-          <div className="leading-tight">
-            <p className={`text-lg font-bold tracking-tight ${transparent ? 'text-white' : 'text-ink'}`}>MIZERO</p>
-            <p className={`text-[10px] font-medium ${transparent ? 'text-white/75' : 'text-ink/45'}`}>{t('brand_tagline')}</p>
-          </div>
+          <Logo light={transparent} tagline={t('brand_tagline')} />
         </Link>
 
         {/* Center nav */}
@@ -86,8 +78,8 @@ export default function Nav() {
           <div className="relative" ref={langMenuRef}>
             <button
               onClick={() => setLangOpen((o) => !o)}
-              className={`flex items-center gap-1.5 text-sm px-2.5 py-1.5 rounded-full transition-colors ${
-                transparent ? 'text-white/90 hover:bg-white/10' : 'text-ink hover:bg-paper'
+              className={`flex items-center gap-1.5 text-sm font-medium px-3 py-1.5 rounded-xl border transition-colors ${
+                transparent ? 'text-white/90 border-white/25 hover:bg-white/10' : 'text-ink border-line hover:border-hills hover:bg-paper'
               }`}
             >
               <span>🇷🇼</span>
@@ -97,12 +89,12 @@ export default function Nav() {
               </svg>
             </button>
             {langOpen && (
-              <div className="absolute right-0 mt-2 w-40 bg-white border border-ink/10 rounded-lg shadow-lg py-1 text-sm">
+              <div className="absolute right-0 mt-2 w-44 bg-white border border-line rounded-xl shadow-lift py-1.5 text-sm animate-pop-in">
                 {LANGS.map(([code, flag, label]) => (
                   <button
                     key={code}
                     onClick={() => { setLang(code); setLangOpen(false); }}
-                    className={`w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-paper transition-colors ${lang === code ? 'text-hills font-medium' : 'text-ink'}`}
+                    className={`w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-paper transition-colors ${lang === code ? 'text-hills font-semibold' : 'text-ink'}`}
                   >
                     <span>{flag}</span>{label}
                   </button>
@@ -113,15 +105,15 @@ export default function Nav() {
 
           {user ? (
             <>
-              <Link to="/dashboard/notifications" aria-label={t('side_notifications')} className={`${iconColor} hover:text-clay transition-colors`}>
+              <Link to="/dashboard/notifications" aria-label={t('side_notifications')} className={`w-10 h-10 rounded-xl flex items-center justify-center ${iconColor} ${transparent ? 'hover:bg-white/10' : 'hover:bg-paper hover:text-hills'} transition-colors`}>
                 <BellIcon />
               </Link>
-              <Link to="/dashboard/profile" className="w-9 h-9 rounded-full bg-hills text-cream flex items-center justify-center text-xs font-semibold shrink-0">
+              <Link to="/dashboard/profile" className="w-9 h-9 rounded-full bg-gradient-to-br from-hills-light to-hills-dark text-white flex items-center justify-center text-sm font-bold shrink-0 ring-2 ring-white/70">
                 {initial}
               </Link>
               <button
                 onClick={() => { logout(); navigate('/'); }}
-                className="bg-hills text-cream px-5 py-2 rounded-lg text-sm font-semibold hover:bg-hills-light transition-colors"
+                className="btn-primary"
               >
                 {t('nav_logout')}
               </button>
@@ -129,7 +121,7 @@ export default function Nav() {
           ) : (
             <Link
               to="/login"
-              className="bg-hills text-cream px-5 py-2 rounded-lg text-sm font-semibold hover:bg-hills-light transition-colors whitespace-nowrap"
+              className="btn-primary whitespace-nowrap"
             >
               {t('nav_login')} / {t('nav_signup')}
             </Link>
@@ -139,25 +131,25 @@ export default function Nav() {
         <button
           onClick={() => setMenuOpen((v) => !v)}
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-          className={`md:hidden text-2xl w-9 h-9 flex items-center justify-center ${iconColor}`}
+          className={`md:hidden text-2xl w-10 h-10 rounded-xl flex items-center justify-center ${iconColor} ${transparent ? 'hover:bg-white/10' : 'hover:bg-paper'}`}
         >
           {menuOpen ? '✕' : '☰'}
         </button>
       </div>
 
       {menuOpen && (
-        <div className="md:hidden border-t border-ink/10 px-6 py-4 flex flex-col gap-4 text-sm bg-white shadow-lg">
+        <div className="md:hidden border-t border-line px-6 py-4 flex flex-col gap-4 text-sm bg-white shadow-lift animate-fade-up">
           <nav className="flex flex-col gap-3 text-ink">
-            <Link to="/" onClick={closeMenu} className="hover:text-clay">{t('nav_home')}</Link>
-            <Link to="/how-it-works" onClick={closeMenu} className="hover:text-clay">{t('nav_how')}</Link>
-            <Link to="/about" onClick={closeMenu} className="hover:text-clay">{t('nav_about')}</Link>
-            <Link to="/contact" onClick={closeMenu} className="hover:text-clay">{t('nav_contact')}</Link>
-            <Link to="/search" onClick={closeMenu} className="hover:text-clay">{t('nav_browse')}</Link>
-            <Link to="/map" onClick={closeMenu} className="hover:text-clay">{t('nav_map')}</Link>
+            <Link to="/" onClick={closeMenu} className="font-medium hover:text-hills">{t('nav_home')}</Link>
+            <Link to="/how-it-works" onClick={closeMenu} className="font-medium hover:text-hills">{t('nav_how')}</Link>
+            <Link to="/about" onClick={closeMenu} className="font-medium hover:text-hills">{t('nav_about')}</Link>
+            <Link to="/contact" onClick={closeMenu} className="font-medium hover:text-hills">{t('nav_contact')}</Link>
+            <Link to="/search" onClick={closeMenu} className="font-medium hover:text-hills">{t('nav_browse')}</Link>
+            <Link to="/map" onClick={closeMenu} className="font-medium hover:text-hills">{t('nav_map')}</Link>
             {user && (
               <>
-                <Link to="/dashboard" onClick={closeMenu} className="hover:text-clay">{t('nav_dashboard')}</Link>
-                <Link to="/dashboard/notifications" onClick={closeMenu} className="hover:text-clay">🔔 {t('side_notifications')}</Link>
+                <Link to="/dashboard" onClick={closeMenu} className="font-medium hover:text-hills">{t('nav_dashboard')}</Link>
+                <Link to="/dashboard/notifications" onClick={closeMenu} className="font-medium hover:text-hills">🔔 {t('side_notifications')}</Link>
               </>
             )}
           </nav>
@@ -166,25 +158,25 @@ export default function Nav() {
             {LANGS.map(([code, flag]) => (
               <button key={code} onClick={() => setLang(code)}
                 className={`text-xs w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-                  lang === code ? 'bg-hills/15 ring-1 ring-hills' : 'opacity-50 hover:opacity-100'
+                  lang === code ? 'bg-hills/15 ring-2 ring-hills' : 'opacity-50 hover:opacity-100'
                 }`}>
                 {flag}
               </button>
             ))}
           </div>
 
-          <div className="flex items-center gap-3 pt-2 border-t border-ink/10">
+          <div className="flex items-center gap-3 pt-3 border-t border-line">
             {user ? (
               <>
-                <span className="w-8 h-8 rounded-full bg-hills text-cream flex items-center justify-center text-xs font-semibold">
+                <span className="w-8 h-8 rounded-full bg-gradient-to-br from-hills-light to-hills-dark text-white flex items-center justify-center text-xs font-bold">
                   {initial}
                 </span>
-                <button onClick={() => { logout(); navigate('/'); closeMenu(); }} className="text-clay hover:underline">
+                <button onClick={() => { logout(); navigate('/'); closeMenu(); }} className="text-clay font-semibold hover:underline">
                   {t('nav_logout')}
                 </button>
               </>
             ) : (
-              <Link to="/login" onClick={closeMenu} className="bg-hills text-cream px-5 py-2 rounded-lg text-sm font-semibold hover:bg-hills-light transition-colors">
+              <Link to="/login" onClick={closeMenu} className="btn-primary">
                 {t('nav_login')} / {t('nav_signup')}
               </Link>
             )}

@@ -88,3 +88,25 @@ CREATE TABLE ownership_verifications (
     verified BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Private finder <-> owner chat, one conversation per match.
+-- Created automatically at startup by Base.metadata.create_all (app/main.py).
+CREATE TABLE conversations (
+    id SERIAL PRIMARY KEY,
+    match_id INTEGER NOT NULL UNIQUE REFERENCES matches(id),
+    owner_id INTEGER NOT NULL REFERENCES users(id),   -- filed the LOST report
+    finder_id INTEGER NOT NULL REFERENCES users(id),  -- filed the FOUND report
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE messages (
+    id SERIAL PRIMARY KEY,
+    conversation_id INTEGER NOT NULL REFERENCES conversations(id),
+    sender_id INTEGER NOT NULL REFERENCES users(id),
+    body TEXT NOT NULL DEFAULT '',
+    image_url VARCHAR(500),
+    read_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX ix_messages_conversation_id ON messages(conversation_id);
