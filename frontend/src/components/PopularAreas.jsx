@@ -16,7 +16,7 @@ export default function PopularAreas() {
 
   return (
     <section className="max-w-6xl mx-auto px-6 py-12">
-      <h2 className="text-xl font-semibold mb-1">{t('popular_areas_title')}</h2>
+      <h2 className="text-3xl font-extrabold mb-1">{t('popular_areas_title')}</h2>
       <p className="text-ink/60 text-sm mb-6">{t('popular_areas_sub')}</p>
       <div className="space-y-2">
         {areas.map((a) => (

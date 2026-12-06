@@ -72,7 +72,7 @@ export default function Home() {
             photo, since the icon cards baked into hero-main.jpg can't move
             on their own. */}
         <span className="hidden sm:block absolute top-24 right-[18%] w-3 h-3 rounded-full bg-hills ring-4 ring-hills/30 animate-pin-pulse" />
-        <div className="hidden sm:flex absolute bottom-[30%] right-[6%] items-center gap-1.5 bg-white/95 backdrop-blur px-3 py-1.5 rounded-full shadow-lg text-xs font-medium text-ink animate-bob">
+        <div className="hidden sm:flex absolute bottom-[30%] right-[6%] items-center gap-1.5 bg-white/95 backdrop-blur px-3 py-1.5 rounded-full shadow-lift text-xs font-semibold text-ink animate-bob">
           <CheckBadgeIcon /> Verified Match
         </div>
         <div className="hidden md:block absolute bottom-8 left-[8%] w-44 h-44 rounded-full bg-hills/25 blur-3xl animate-glow-ring" />
@@ -80,20 +80,20 @@ export default function Home() {
         <div className="relative max-w-6xl mx-auto px-6 pt-32 pb-24 md:pt-36 md:pb-36">
           <div className="max-w-xl">
             <Reveal>
-              <span className="inline-flex items-center gap-1.5 bg-white shadow-sm px-3 py-1.5 rounded-full text-xs font-medium text-ink mb-6">
+              <span className="inline-flex items-center gap-1.5 bg-white border border-line shadow-soft px-3 py-1.5 rounded-full text-xs font-bold text-hills-dark mb-6">
                 <HeartIcon /> {t('hero_pill')}
               </span>
             </Reveal>
 
             <Reveal delay={100}>
-              <h1 className="text-4xl md:text-5xl font-extrabold leading-[1.08] mb-4">
+              <h1 className="text-4xl md:text-6xl font-extrabold leading-[1.05] mb-5">
                 <span className="text-ink">{t('hero_line1')}</span><br />
                 <span className="text-hills">{t('hero_line2')}</span>
               </h1>
             </Reveal>
 
             <Reveal delay={200}>
-              <p className="text-ink/70 max-w-md mb-3 leading-relaxed">{t('hero_sub')}</p>
+              <p className="text-lg text-ink/70 max-w-md mb-3 leading-relaxed">{t('hero_sub')}</p>
             </Reveal>
 
             <Reveal delay={300}>
@@ -103,17 +103,17 @@ export default function Home() {
             </Reveal>
 
             <Reveal delay={400}>
-              <form onSubmit={handleHeroSearch} className="flex mb-8 max-w-md">
+              <form onSubmit={handleHeroSearch} className="flex mb-8 max-w-md rounded-xl shadow-soft">
                 <input
                   value={heroQuery}
                   onChange={(e) => setHeroQuery(e.target.value)}
                   placeholder={t('hero_search_placeholder')}
-                  className="flex-1 min-w-0 px-4 py-3 rounded-l-lg border border-ink/15 border-r-0 bg-white text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-hills/40 focus:border-hills transition-shadow"
+                  className="flex-1 min-w-0 px-4 py-3 rounded-l-xl border border-line border-r-0 bg-white text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-hills/40 focus:border-hills transition-shadow"
                 />
                 <button
                   type="submit"
                   aria-label={t('hero_search_btn')}
-                  className="bg-hills hover:bg-hills-light text-white px-5 rounded-r-lg flex items-center justify-center transition-colors active:scale-95"
+                  className="bg-hills hover:bg-hills-dark text-white px-5 rounded-r-xl flex items-center justify-center transition-colors active:scale-95"
                 >
                   <ArrowIcon />
                 </button>
@@ -122,9 +122,9 @@ export default function Home() {
 
             <Reveal delay={500}>
               <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-ink/70">
-                <span className="flex items-center gap-1.5"><ShieldIcon /> {t('trust_safe')}</span>
-                <span className="flex items-center gap-1.5"><BoltIcon /> {t('trust_fast')}</span>
-                <span className="flex items-center gap-1.5"><UsersIcon /> {t('trust_community')}</span>
+                <span className="flex items-center gap-1.5 font-medium"><ShieldIcon /> {t('trust_safe')}</span>
+                <span className="flex items-center gap-1.5 font-medium"><BoltIcon /> {t('trust_fast')}</span>
+                <span className="flex items-center gap-1.5 font-medium"><UsersIcon /> {t('trust_community')}</span>
               </div>
             </Reveal>
           </div>
@@ -137,11 +137,11 @@ export default function Home() {
 
       {/* ===== Category grid (overlaps the hero bottom edge) ===== */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 -mt-10 md:-mt-14 relative z-10">
-        <div className="bg-white rounded-2xl shadow-xl border border-ink/5 px-5 sm:px-8 py-8 sm:py-10 grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+        <div className="bg-white rounded-3xl shadow-lift border border-line px-5 sm:px-8 py-8 sm:py-10 grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
           {CATEGORY_TILES.map((tile, i) => (
             <Reveal key={tile.title} delay={i * 80}>
               <Link to={tile.href} className="group block">
-                <div className="rounded-xl overflow-hidden h-28 sm:h-32 mb-3 bg-paper transition-shadow group-hover:shadow-lg">
+                <div className="rounded-2xl overflow-hidden h-28 sm:h-32 mb-3 bg-paper shadow-soft transition-shadow group-hover:shadow-lift">
                   <img
                     src={tile.image}
                     alt=""
@@ -149,9 +149,9 @@ export default function Home() {
                   />
                 </div>
                 <div className="transition-transform duration-200 group-hover:-translate-y-1">
-                  <p className="font-semibold text-sm sm:text-base text-ink mb-0.5">{tile.title}</p>
+                  <p className="font-bold text-sm sm:text-base text-ink mb-0.5">{tile.title}</p>
                   <p className="text-xs sm:text-sm text-ink/55 mb-1.5 leading-snug">{tile.desc}</p>
-                  <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-hills">
+                  <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-hills">
                     {tile.linkLabel}
                     <span className="inline-block transition-transform duration-200 group-hover:translate-x-1">→</span>
                   </span>
@@ -170,12 +170,12 @@ export default function Home() {
         />
         <div className="relative max-w-6xl mx-auto px-6 py-4 grid lg:grid-cols-5 gap-12 items-start">
           <Reveal as="div" className="lg:col-span-2">
-            <p className="text-hills font-semibold text-sm mb-3">{t('home_how_label')}</p>
+            <p className="eyebrow mb-3">{t('home_how_label')}</p>
             <h2 className="text-3xl md:text-4xl font-extrabold text-ink leading-tight mb-4">{t('home_how_title')}</h2>
             <p className="text-ink/65 leading-relaxed mb-6 max-w-sm">{t('home_how_desc')}</p>
             <Link
               to="/report"
-              className="inline-block bg-hills text-white px-6 py-3 rounded-lg font-semibold text-sm hover:bg-hills-light hover:shadow-lg hover:scale-[1.03] active:scale-[0.98] transition-all"
+              className="btn-primary !px-6 !py-3 hover:scale-[1.03] active:scale-[0.98]"
             >
               {t('home_how_cta')}
             </Link>
@@ -184,15 +184,15 @@ export default function Home() {
           <div className="lg:col-span-3 grid sm:grid-cols-2 gap-8">
             {STEPS.map((step, i) => (
               <Reveal key={step.n} delay={i * 150}>
-                <div>
+                <div className="card card-hover p-6 h-full relative">
                   <div
-                    className="w-11 h-11 rounded-full bg-hills text-white flex items-center justify-center font-bold mb-3 animate-pop-bounce"
+                    className="w-11 h-11 rounded-2xl bg-gradient-to-br from-hills-light to-hills-dark text-white flex items-center justify-center font-extrabold mb-3 shadow-soft animate-pop-bounce"
                     style={{ '--pop-delay': `${i * 150}ms` }}
                   >
                     {step.n}
                   </div>
                   <div className="text-hills mb-2">{step.icon}</div>
-                  <p className="font-semibold text-ink mb-1">{step.title}</p>
+                  <p className="font-bold text-ink mb-1">{step.title}</p>
                   <p className="text-sm text-ink/60 leading-relaxed">{step.desc}</p>
                 </div>
               </Reveal>
@@ -211,17 +211,17 @@ export default function Home() {
 
       <div className="border-t border-line" />
 
-      <section className="max-w-6xl mx-auto px-6 py-12">
+      <section className="max-w-6xl mx-auto px-6 py-16">
         <Reveal>
           <div className="flex items-baseline justify-between mb-6">
-            <h2 className="text-2xl font-semibold">{t('recent_reports_title')}</h2>
-            <Link to="/search" className="text-sm text-clay hover:underline">{t('browse_all')}</Link>
+            <h2 className="text-3xl font-extrabold">{t('recent_reports_title')}</h2>
+            <Link to="/search" className="text-sm font-semibold text-hills hover:underline">{t('browse_all')}</Link>
           </div>
         </Reveal>
         {recent === null ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="animate-pulse border border-ink/15 bg-cream rounded-lg overflow-hidden">
+              <div key={i} className="animate-pulse card overflow-hidden">
                 <div className="w-full h-36 bg-paper" />
                 <div className="px-4 py-3 space-y-2">
                   <div className="h-3 w-16 bg-paper rounded" />
@@ -232,15 +232,15 @@ export default function Home() {
             ))}
           </div>
         ) : recent.length === 0 ? (
-          <div className="flex flex-col items-center text-center py-14 border border-dashed border-ink/15 rounded-lg">
+          <div className="card flex flex-col items-center text-center py-14">
             <span className="text-4xl mb-3">🗂️</span>
             <p className="text-ink/60 mb-4">{t('nothing_reported')}</p>
-            <Link to="/report#lost" className="bg-hills text-cream px-5 py-2 rounded-lg text-sm font-medium hover:bg-hills-light hover:shadow-md active:scale-[0.98] transition-all">
+            <Link to="/report#lost" className="btn-primary active:scale-[0.98]">
               {t('hero_lost_btn')}
             </Link>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {recent.map((item, i) => (
               <Reveal key={item.id} delay={(i % 3) * 80}>
                 <ItemCard item={item} />

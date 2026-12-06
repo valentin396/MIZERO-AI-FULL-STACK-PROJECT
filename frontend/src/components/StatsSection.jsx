@@ -20,11 +20,11 @@ export default function StatsSection() {
   ];
 
   return (
-    <section className="bg-paper border-y border-ink/10">
+    <section className="hero-bg border-y border-line">
       <div className="max-w-6xl mx-auto px-6 py-10 grid grid-cols-3 gap-4 text-center">
         {items.map((it) => (
           <div key={it.label}>
-            <p className="text-3xl md:text-4xl font-semibold text-hills">{it.value}</p>
+            <p className="text-3xl md:text-4xl font-extrabold text-hills">{it.value}</p>
             <p className="text-sm text-ink/60 mt-1">{it.label}</p>
           </div>
         ))}
