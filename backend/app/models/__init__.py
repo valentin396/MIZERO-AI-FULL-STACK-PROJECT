@@ -2,7 +2,8 @@ from sqlalchemy import (
     Column, Integer, String, Text, Float, Boolean, Date, Time,
     DateTime, ForeignKey, UniqueConstraint
 )
-from sqlalchemy.orm import relationship, deferred
+from sqlalchemy import event
+from sqlalchemy.orm import relationship, deferred, Session, with_loader_criteria
 from sqlalchemy.sql import func
 from app.database import Base
 
@@ -59,6 +60,12 @@ class Item(Base):
     # Only app/routers/verification.py (and the create/match-confirm paths)
     # ever touch this attribute directly.
     verification_questions = deferred(Column(Text))
+
+    # Soft delete (DELETE /api/items/{id}): set instead of removing the row,
+    # so the photo, matches and chats stay recoverable. Every ORM query hides
+    # these rows automatically -- see _hide_deleted_items at the end of this
+    # file -- unless it opts in with .execution_options(include_deleted=True).
+    deleted_at = Column(DateTime(timezone=True), nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
@@ -164,3 +171,22 @@ class Message(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     conversation = relationship("Conversation", back_populates="messages")
+
+
+# --- Soft-deleted items are invisible by default ---------------------------
+# One rule instead of a filter in every query: lists, search, the map, home
+# page, popular areas, dashboard stats, the chatbot's search and the
+# matcher's input all go through the ORM, so they all skip deleted items
+# without each needing its own `deleted_at IS NULL`. (SQLAlchemy's
+# documented "global criteria" recipe.)
+@event.listens_for(Session, "do_orm_execute")
+def _hide_deleted_items(state):
+    if (
+        state.is_select
+        and not state.is_column_load
+        and not state.is_relationship_load
+        and not state.execution_options.get("include_deleted", False)
+    ):
+        state.statement = state.statement.options(
+            with_loader_criteria(Item, lambda cls: cls.deleted_at.is_(None), include_aliases=True)
+        )

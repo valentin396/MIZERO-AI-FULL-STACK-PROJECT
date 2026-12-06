@@ -54,10 +54,17 @@ def _load(db: Session, conv_id: int, user: User) -> Conversation:
     return c
 
 
+def _is_closed(db: Session, c: Conversation) -> bool:
+    """A chat becomes read-only once either report behind its match is deleted."""
+    m = db.query(Match).filter(Match.id == c.match_id).first()
+    return not m or m.status == "closed"
+
+
 def _summary(db: Session, c: Conversation, user: User) -> dict:
     m = db.query(Match).filter(Match.id == c.match_id).first()
-    lost = db.query(Item).filter(Item.id == m.lost_item_id).first()
-    found = db.query(Item).filter(Item.id == m.found_item_id).first()
+    # Deleted reports are still shown here (titles only) so the history makes sense.
+    lost = db.query(Item).execution_options(include_deleted=True).filter(Item.id == m.lost_item_id).first()
+    found = db.query(Item).execution_options(include_deleted=True).filter(Item.id == m.found_item_id).first()
     other_id = c.finder_id if user.id == c.owner_id else c.owner_id
     other = db.query(User).filter(User.id == other_id).first()
     last = (db.query(Message).filter(Message.conversation_id == c.id)
@@ -73,7 +80,8 @@ def _summary(db: Session, c: Conversation, user: User) -> dict:
                       "location": lost.location},
         "found_item": {"id": found.id, "title": found.title, "image_url": found.image_url,
                        "location": found.location},
-        "match_status": m.status, "score": m.final_score,
+        "match_status": m.status,
+        "closed": m.status == "closed" or bool(lost.deleted_at or found.deleted_at), "score": m.final_score,
         "last_message": _msg(last) if last else None,
         "unread": unread, "updated_at": c.updated_at or c.created_at,
     }
@@ -106,10 +114,12 @@ def unread_count(db: Session = Depends(get_db), user: User = Depends(get_current
 def start_conversation(payload: StartConversation, db: Session = Depends(get_db),
                        user: User = Depends(get_current_user)):
     m = db.query(Match).filter(Match.id == payload.match_id).first()
-    if not m:
+    if not m or m.status == "closed":
         raise HTTPException(status_code=404, detail="Match not found")
     lost = db.query(Item).filter(Item.id == m.lost_item_id).first()
     found = db.query(Item).filter(Item.id == m.found_item_id).first()
+    if not lost or not found:
+        raise HTTPException(status_code=404, detail="Match not found")
     if user.id not in (lost.user_id, found.user_id):
         raise HTTPException(status_code=403, detail="Only the two people behind this match can chat.")
     if lost.user_id == found.user_id:
@@ -156,6 +166,8 @@ def list_messages(conv_id: int, after: int = 0, db: Session = Depends(get_db),
 def send_message(conv_id: int, payload: SendMessage, db: Session = Depends(get_db),
                  user: User = Depends(get_current_user)):
     c = _load(db, conv_id, user)
+    if _is_closed(db, c):
+        raise HTTPException(status_code=409, detail="This report is no longer available.")
     body = (payload.body or "").strip()
     if not body and not payload.image_url:
         raise HTTPException(status_code=400, detail="Write a message or attach a photo.")

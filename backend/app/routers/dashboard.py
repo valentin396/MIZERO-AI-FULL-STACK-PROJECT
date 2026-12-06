@@ -17,7 +17,8 @@ def dashboard(db: Session = Depends(get_db), user: User = Depends(get_current_us
 
     my_item_ids = [i.id for i in db.query(Item.id).filter(Item.user_id == user.id).all()]
     match_count = db.query(Match).filter(
-        or_(Match.lost_item_id.in_(my_item_ids), Match.found_item_id.in_(my_item_ids))
+        or_(Match.lost_item_id.in_(my_item_ids), Match.found_item_id.in_(my_item_ids)),
+        Match.status != "closed",
     ).count()
     notif_count = db.query(Notification).filter(
         Notification.user_id == user.id, Notification.read_status == False  # noqa: E712
@@ -28,7 +29,8 @@ def dashboard(db: Session = Depends(get_db), user: User = Depends(get_current_us
     ).limit(3).all()
 
     recent_matches_q = db.query(Match).filter(
-        or_(Match.lost_item_id.in_(my_item_ids), Match.found_item_id.in_(my_item_ids))
+        or_(Match.lost_item_id.in_(my_item_ids), Match.found_item_id.in_(my_item_ids)),
+        Match.status != "closed",
     ).order_by(Match.final_score.desc()).limit(3).all()
 
     recent_matches = []

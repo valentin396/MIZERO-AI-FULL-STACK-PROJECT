@@ -10,10 +10,12 @@ router = APIRouter(prefix="/api/matches/{match_id}/verification", tags=["verific
 
 def _load_match(db: Session, match_id: int):
     m = db.query(Match).filter(Match.id == match_id).first()
-    if not m:
+    if not m or m.status == "closed":
         raise HTTPException(status_code=404, detail="Match not found")
     lost = db.query(Item).filter(Item.id == m.lost_item_id).first()
     found = db.query(Item).filter(Item.id == m.found_item_id).first()
+    if not lost or not found:
+        raise HTTPException(status_code=404, detail="Match not found")
     return m, lost, found
 
 
