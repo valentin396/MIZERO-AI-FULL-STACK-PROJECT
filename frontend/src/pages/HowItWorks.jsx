@@ -1,4 +1,5 @@
 import { useLanguage } from '../services/language.jsx';
+import PhotoBanner from '../components/PhotoBanner.jsx';
 
 const STEPS = [
   { title: '1. Report in under two minutes', desc: 'Answer a short chat or fill a form — real Rwandan districts, not free typing.' },
@@ -10,9 +11,14 @@ const STEPS = [
 export default function HowItWorks() {
   const { t } = useLanguage();
   return (
-    <div className="max-w-3xl mx-auto px-6 py-14">
-      <h1 className="text-3xl font-semibold mb-2">{t('howitworks_title')}</h1>
-      <p className="text-ink/60 mb-10">{t('howitworks_sub')}</p>
+    <div>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-8">
+      <PhotoBanner src="/images/pages/how-it-works-kigali-boulevard.jpg" alt={t('alt_boulevard')} caption={t('place_boulevard')} eager className="h-56 md:h-80">
+        <h1 className="text-3xl md:text-4xl font-extrabold mb-1">{t('howitworks_title')}</h1>
+        <p className="text-white/85">{t('howitworks_sub')}</p>
+      </PhotoBanner>
+    </div>
+    <div className="max-w-3xl mx-auto px-6 py-12">
       <div className="space-y-6">
         {STEPS.map((s) => (
           <div key={s.title} className="border border-ink/15 bg-cream p-5">
@@ -21,6 +27,7 @@ export default function HowItWorks() {
           </div>
         ))}
       </div>
+    </div>
     </div>
   );
 }

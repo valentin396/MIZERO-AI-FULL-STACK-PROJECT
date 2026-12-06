@@ -6,6 +6,7 @@ import Reveal from '../components/Reveal.jsx';
 import { NAV_HEIGHT } from '../components/Nav.jsx';
 import RwandaPhotos from '../components/RwandaPhotos.jsx';
 import PopularAreas from '../components/PopularAreas.jsx';
+import WhereThingsGetLost from '../components/WhereThingsGetLost.jsx';
 import StatsSection from '../components/StatsSection.jsx';
 import ItemCard from '../components/ItemCard.jsx';
 import HeroIllustration from '../components/HeroIllustration.jsx';
@@ -153,6 +154,12 @@ export default function Home() {
           </div>
         </div>
 
+        {heroPhoto && (
+          <span className="absolute bottom-6 right-6 md:right-8 z-10 inline-flex items-center gap-1.5 text-[11px] font-semibold text-white bg-ink/55 backdrop-blur px-2.5 py-1 rounded-full">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          {t('place_hero')}
+        </span>
+        )}
         <p className="hidden md:block absolute bottom-16 right-8 italic text-white/90 text-lg drop-shadow-sm" style={{ fontFamily: 'Georgia, serif' }}>
           {t('hero_caption')}
         </p>
@@ -226,8 +233,9 @@ export default function Home() {
 
       <Reveal as="div" className="mt-16"><StatsSection /></Reveal>
 
-      <div className="border-t border-line" />
       <Reveal as="div"><RwandaPhotos /></Reveal>
+
+      <Reveal as="div"><WhereThingsGetLost /></Reveal>
 
       <div className="border-t border-line" />
       <Reveal as="div"><PopularAreas /></Reveal>
@@ -280,13 +288,18 @@ export default function Home() {
             {ctaPhoto && (
               <>
                 <img
-                  src="/images/cta.jpg"
-                  alt={t('img_cta_alt')}
+                  src="/images/pages/cta-kigali-panorama.jpg"
+                  alt={t('alt_panorama')}
+                  decoding="async"
                   loading="lazy"
                   onError={() => setCtaPhoto(false)}
                   className="absolute inset-0 w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/60 to-ink/30" />
+                <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 text-[11px] font-semibold text-white bg-ink/55 backdrop-blur px-2.5 py-1 rounded-full">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          {t('place_panorama')}
+        </span>
               </>
             )}
             <div className="relative px-6 py-12 md:p-16 text-center text-white">

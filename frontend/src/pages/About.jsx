@@ -1,4 +1,5 @@
 import { useLanguage } from '../services/language.jsx';
+import PhotoBanner from '../components/PhotoBanner.jsx';
 import BreakdownBar from '../components/BreakdownBar.jsx';
 
 const SIGNALS = [
@@ -26,8 +27,13 @@ const ROADMAP = [
 export default function About() {
   const { t } = useLanguage();
   return (
-    <div className="max-w-2xl mx-auto px-6 py-14">
-      <h1 className="text-3xl font-semibold mb-4">{t('about_title')}</h1>
+    <div>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-8">
+      <PhotoBanner src="/images/pages/about-kigali-hillside.jpg" alt={t('alt_hillside')} caption={t('place_hillside')} eager className="h-56 md:h-80">
+        <h1 className="text-3xl md:text-4xl font-extrabold">{t('about_title')}</h1>
+      </PhotoBanner>
+    </div>
+    <div className="max-w-2xl mx-auto px-6 py-12">
       <p className="text-ink/70 leading-relaxed mb-4">
         MIZERO — Kinyarwanda for "zero," as in zero lost items left unclaimed — is a graduation
         project built as a conversational, AI-assisted lost-and-found platform for Rwanda.
@@ -70,6 +76,7 @@ export default function About() {
           ))}
         </ul>
       </section>
+    </div>
     </div>
   );
 }
