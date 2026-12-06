@@ -10,8 +10,8 @@ const AREA_PHOTOS = {
   Musanze: { src: '/images/areas/musanze.jpg', alt: 'alt_musanze', caption: 'place_musanze', position: 'center 30%' },
   Rubavu: { src: '/images/areas/rubavu.jpg', alt: 'alt_rubavu', caption: 'place_rubavu', position: 'center 55%' },
   Kicukiro: { src: '/images/areas/kicukiro.jpg', alt: 'alt_kicukiro', caption: 'place_kicukiro', position: 'center 70%' },
-  // Photo is not identified as a specific Nyagatare place, so no caption.
-  Nyagatare: { src: '/images/areas/nyagatare.jpg', alt: 'alt_nyagatare', caption: null, position: 'center' },
+  Burera: { src: '/images/areas/burera.jpg', alt: 'alt_burera', caption: 'place_burera', position: 'center' },
+  // Nyagatare has no photo of its own yet, so it keeps the plain card.
 };
 
 export default function PopularAreas() {

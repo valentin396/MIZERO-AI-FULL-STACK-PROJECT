@@ -258,6 +258,8 @@ export const TRANSLATIONS = {
   alt_musanze: { en: 'Gorilla statue and welcome sign at the Volcanoes National Park office in Kinigi', rw: "Ishusho y'ingagi n'icyapa cyakira abashyitsi ku biro bya Pariki y'Igihugu y'Ibirunga i Kinigi", fr: "Statue de gorille et panneau d'accueil au bureau du parc national des Volcans à Kinigi" },
   alt_rubavu: { en: 'Lake Kivu shoreline curving around a lakeside town, seen from the hills', rw: "Inkengero z'ikiyaga cya Kivu zizengurutse umujyi, zirebewe ku misozi", fr: 'Le rivage du lac Kivu autour d’une ville, vu depuis les collines' },
   alt_kicukiro: { en: 'Brick-vaulted pavilions of the cricket stadium at Gahanga under a blue sky', rw: "Inyubako z'amatafari zifite ibisenge bigoramye za sitade ya cricket i Gahanga, ijuru ry'ubururu", fr: 'Pavillons voûtés en brique du stade de cricket de Gahanga sous un ciel bleu' },
+  place_burera: { en: 'Cave in Burera', rw: 'Ubuvumo bwo muri Burera', fr: 'Grotte à Burera' },
+  alt_burera: { en: 'Entrance to a dark cave in Burera, surrounded by rock and plants', rw: "Umuryango w'ubuvumo bwijimye muri Burera, ukikijwe n'amabuye n'ibimera", fr: "Entrée d'une grotte sombre à Burera, entourée de roche et de plantes" },
   alt_nyagatare: { en: 'Entrance to a dark cave, surrounded by rock and plants', rw: "Umuryango w'ubuvumo bwijimye, ukikijwe n'amabuye n'ibimera", fr: "Entrée d'une grotte sombre, entourée de roche et de plantes" },
   chatbot_photo_uploading: { en: 'Uploading photo…', rw: 'Ifoto irimo koherezwa…', fr: 'Envoi de la photo…' },
   chatbot_photo_uploaded: { en: 'Photo uploaded', rw: 'Ifoto yoherejwe', fr: 'Photo envoyée' },
