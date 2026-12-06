@@ -3,8 +3,8 @@ import { useParams, Link } from 'react-router-dom';
 import api from '../services/api';
 import { CATEGORY_EMOJI } from '../components/ItemCard.jsx';
 import { styleFor, STATUS_STYLE } from '../lib/categories.js';
-import { displayPhoto } from '../lib/samplePhotos.js';
-import SampleBadge from '../components/SampleBadge.jsx';
+import { isDocument } from '../lib/samplePhotos.js';
+import ItemPhoto from '../components/ItemPhoto.jsx';
 
 export default function ItemDetail() {
   const { id } = useParams();
@@ -17,7 +17,6 @@ export default function ItemDetail() {
   if (!data) return <div className="max-w-5xl mx-auto px-6 py-16 text-ink/40">Loading…</div>;
   const { item, suggestions } = data;
   const s = styleFor(item.category);
-  const photo = displayPhoto(item);
 
   const rows = [
     ['Category', item.category],
@@ -31,14 +30,13 @@ export default function ItemDetail() {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 grid lg:grid-cols-[1.2fr_1fr] gap-8">
       <div>
         <div className="relative h-72 sm:h-96 rounded-3xl overflow-hidden shadow-soft" style={{ background: `linear-gradient(135deg, ${s.from}, ${s.to})` }}>
-          <span className="absolute inset-0 grid place-items-center text-8xl" aria-hidden="true">
-            {CATEGORY_EMOJI[item.category] || s.icon}
-          </span>
-          {photo && (
-            <img src={photo.src} alt="" decoding="async" className="absolute inset-0 w-full h-full object-cover"
-              onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+          {isDocument(item) && (
+            <span className="absolute inset-0 grid place-items-center text-8xl" aria-hidden="true">
+              {CATEGORY_EMOJI[item.category] || s.icon}
+            </span>
           )}
-          {photo?.sample && <SampleBadge className="bottom-3 right-3" />}
+          <ItemPhoto item={item} loading="eager" badgeClassName="bottom-3 right-3"
+            className="absolute inset-0 w-full h-full object-cover" />
         </div>
         <div className="card p-6 mt-5">
           <h2 className="font-bold mb-2">Description</h2>
