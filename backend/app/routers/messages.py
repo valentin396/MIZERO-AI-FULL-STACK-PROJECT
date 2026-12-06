@@ -15,6 +15,7 @@ from sqlalchemy.sql import func
 from app.database import get_db
 from app.deps import get_current_user
 from app.models import User, Item, Match, Notification, Conversation, Message
+from app import verification_gate
 
 router = APIRouter(prefix="/api/conversations", tags=["conversations"])
 
@@ -81,7 +82,10 @@ def _summary(db: Session, c: Conversation, user: User) -> dict:
         "found_item": {"id": found.id, "title": found.title, "image_url": found.image_url,
                        "location": found.location},
         "match_status": m.status,
-        "closed": m.status == "closed" or bool(lost.deleted_at or found.deleted_at), "score": m.final_score,
+        "closed": m.status == "closed" or bool(lost.deleted_at or found.deleted_at),
+        # Ownership check before chatting (app/verification_gate.py).
+        "locked": verification_gate.chat_locked(db, m, found),
+        "verification": verification_gate.state(verification_gate.get_gate(db, m, found, create=False)), "score": m.final_score,
         "last_message": _msg(last) if last else None,
         "unread": unread, "updated_at": c.updated_at or c.created_at,
     }
@@ -131,8 +135,12 @@ def start_conversation(payload: StartConversation, db: Session = Depends(get_db)
     if not c:
         c = Conversation(match_id=m.id, owner_id=lost.user_id, finder_id=found.user_id)
         db.add(c)
-        db.commit()
-        db.refresh(c)
+    # If the found report has security questions, set up the check now so
+    # both people see it as soon as the chat opens.
+    verification_gate.ensure_rows(db, m, lost, found)
+    verification_gate.get_gate(db, m, found)
+    db.commit()
+    db.refresh(c)
     return _summary(db, c, user)
 
 
@@ -168,6 +176,10 @@ def send_message(conv_id: int, payload: SendMessage, db: Session = Depends(get_d
     c = _load(db, conv_id, user)
     if _is_closed(db, c):
         raise HTTPException(status_code=409, detail="This report is no longer available.")
+    m = db.query(Match).filter(Match.id == c.match_id).first()
+    found = db.query(Item).filter(Item.id == m.found_item_id).first()
+    if found and verification_gate.chat_locked(db, m, found):
+        raise HTTPException(status_code=403, detail="This chat opens after the finder accepts the ownership answers.")
     body = (payload.body or "").strip()
     if not body and not payload.image_url:
         raise HTTPException(status_code=400, detail="Write a message or attach a photo.")
