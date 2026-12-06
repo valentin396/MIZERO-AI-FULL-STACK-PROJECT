@@ -131,6 +131,22 @@ class Notification(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
+class ChatVerification(Base):
+    """Per-match gate for the private chat when the FOUND report has
+    security questions (see app/verification_gate.py). The LOST reporter
+    answers (max MAX_ATTEMPTS submissions), the FOUND reporter accepts or
+    rejects; the chat opens only once accepted."""
+    __tablename__ = "chat_verifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    match_id = Column(Integer, ForeignKey("matches.id"), nullable=False, unique=True)
+    # pending -> submitted -> accepted | rejected (owner may retry) | locked
+    status = Column(String(20), nullable=False, default="pending")
+    attempts = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
 class OwnershipVerification(Base):
     __tablename__ = "ownership_verifications"
 

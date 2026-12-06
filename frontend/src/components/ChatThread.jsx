@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { useLanguage } from '../services/language.jsx';
+import VerificationPanel from './VerificationPanel.jsx';
 
 const P = (iso) => new Date(/Z|[+-]\d\d:?\d\d$/.test(iso) ? iso : iso + 'Z');
 const fmtTime = (iso) => P(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -37,6 +38,18 @@ export default function ChatThread({ conversationId, onRead }) {
     });
     lastId.current = Math.max(lastId.current, ...incoming.map((m) => m.id));
   }, []);
+
+  const refreshConv = useCallback(
+    () => api.get(`/conversations/${conversationId}`).then((r) => setConv(r.data)).catch(() => {}),
+    [conversationId],
+  );
+  // While the ownership check is pending, keep checking so the chat opens
+  // as soon as the other person accepts.
+  useEffect(() => {
+    if (!conv?.locked || conv?.closed) return undefined;
+    const timer = setInterval(refreshConv, 6000);
+    return () => clearInterval(timer);
+  }, [conv?.locked, conv?.closed, refreshConv]);
 
   useEffect(() => {
     let stop = false;
@@ -109,7 +122,7 @@ export default function ChatThread({ conversationId, onRead }) {
       </div>
 
       <div className="flex-1 overflow-y-auto scroll-soft chat-bg px-4 sm:px-6 py-5 space-y-1.5">
-        {loaded && messages.length === 0 && (
+        {loaded && messages.length === 0 && !conv.locked && (
           <div className="max-w-sm mx-auto mt-10 text-center card p-6 animate-fade-up">
             <div className="text-4xl mb-2">👋</div>
             <p className="font-bold mb-1">{t('chat_say_hello').replace('{name}', other.name.split(' ')[0])}</p>
@@ -149,7 +162,11 @@ export default function ChatThread({ conversationId, onRead }) {
         </div>
       )}
       {error && <p className="px-6 py-1.5 text-xs text-clay bg-clay/5">{error}</p>}
-      {conv.closed ? (
+      {conv.locked && !conv.closed ? (
+        <div className="border-t border-line bg-white px-3 sm:px-5 py-3 max-h-[60%] overflow-y-auto">
+          <VerificationPanel matchId={conv.match_id} compact onChange={refreshConv} />
+        </div>
+      ) : conv.closed ? (
         <p role="status" className="px-4 sm:px-6 py-3 border-t border-line bg-paper text-sm text-ink/60 text-center">
           {t('chat_report_unavailable')}
         </p>
