@@ -13,6 +13,7 @@ from app.nlp.language import detect_language, LANG_NAMES
 from app.nlp.intent import parse_intent
 from app.nlp import replies as nlp_replies
 from app.llm_chat import is_llm_available, run_turn, transcribe_audio, LLMUnavailableError
+from app import photo_report
 
 router = APIRouter(prefix="/api/chat", tags=["chat"])
 logger = logging.getLogger("mizero.chat")
@@ -45,8 +46,20 @@ def chat(payload: ChatMessageIn, db: Session = Depends(get_db), user: User = Dep
             step="GREETING", options=options_for("GREETING", {}), done=False,
         )
 
-    db.add(ChatMessage(session_id=session.id, sender="user", message=payload.message))
+    if payload.image_url is not None:
+        # Only photos that went through our own /api/upload are accepted.
+        if not photo_report.is_our_upload(payload.image_url) or not photo_report.is_valid_hash(payload.image_hash):
+            raise HTTPException(status_code=400, detail="Photos must be uploaded through MIZERO first.")
+
+    user_text = payload.message or ""
+    db.add(ChatMessage(session_id=session.id, sender="user",
+                       message=user_text + (" [photo]" if payload.image_url else "")))
     db.commit()
+
+    if payload.image_url:
+        return _handle_photo_message(db, session, user_text, payload.image_url, payload.image_hash, payload.lang)
+    if session.step in photo_report.PHOTO_STEPS:
+        return _handle_photo_answer(db, session, user_text, payload.lang)
 
     if session.mode == "llm":
         return _handle_llm_turn(db, session, user, payload.message)
@@ -240,6 +253,92 @@ def _handle_llm_turn(db: Session, session: ChatSession, user: User, text: str) -
         item_id=result["submitted_item_id"],
         search_results=result["search_results"], nlu_explain=explain,
     )
+
+
+def _photo_reply(db: Session, session: ChatSession, key: str, lang: str, draft: dict | None = None,
+                 review: bool = False) -> ChatMessageOut:
+    db.add(ChatMessage(session_id=session.id, sender="bot", message=photo_report.EN[key]))
+    db.commit()
+    return ChatMessageOut(
+        session_id=session.id, reply=photo_report.EN[key], step=session.step, done=False,
+        reply_key=key, lang=lang,
+        report_draft=photo_report.public_draft(draft) if (review and draft) else None,
+    )
+
+
+def _user_corpus(db: Session, session: ChatSession) -> str:
+    """Everything the user has typed in this chat: the only allowed source
+    for the report's district, landmark and date."""
+    rows = db.query(ChatMessage).filter(ChatMessage.session_id == session.id, ChatMessage.sender == "user") \
+             .order_by(ChatMessage.created_at, ChatMessage.id).all()
+    return "\n".join(r.message.replace(" [photo]", "") for r in rows if r.message)
+
+
+def _advance_photo_flow(db: Session, session: ChatSession, draft: dict, lang: str) -> ChatMessageOut:
+    missing = photo_report.next_missing(draft)
+    draft["_lang"] = lang
+    if missing:
+        draft["_asking"] = missing
+        session.step = photo_report.PHOTO_ASK
+        key = photo_report.ASK_KEYS[missing]
+    else:
+        draft.pop("_asking", None)
+        draft["description"] = draft.get("description") or draft.get("title")
+        session.step = photo_report.PHOTO_REVIEW
+        key = "photo_review"
+    session.draft = json.dumps(draft)
+    db.commit()
+    return _photo_reply(db, session, key, lang, draft, review=not missing)
+
+
+def _handle_photo_message(db: Session, session: ChatSession, text: str, image_url: str,
+                          image_hash: str | None, ui_lang: str | None) -> ChatMessageOut:
+    """Photo + text in one message: the model extracts a draft, the code
+    checks it, and the user reviews it. Nothing is saved here."""
+    from datetime import date as _date
+
+    previous = json.loads(session.draft or "{}")
+    lang = photo_report.language_of(text, previous.get("_lang") or ui_lang)
+    corpus = _user_corpus(db, session)
+    try:
+        extracted = photo_report._call_model(corpus or text, image_url, _date.today())
+    except LLMUnavailableError:
+        return _photo_reply(db, session, "photo_unavailable", lang)
+
+    problem = photo_report.privacy_problem(extracted)
+    fields = photo_report.build_draft(extracted, corpus, _date.today())
+    # Answers the user already gave earlier in this photo flow are kept.
+    keep = {k: v for k, v in previous.items() if previous.get("_photo_flow") and v and k in photo_report.REQUIRED_FIELDS}
+    draft = {**fields, **keep, "_photo_flow": True}
+    draft["description"] = photo_report.compose_description(draft, corpus)
+
+    if problem:
+        # Never store or attach a photo with a document number or a face.
+        photo_report.delete_upload(image_url)
+        draft["_asking"] = "photo"
+        draft["_lang"] = lang
+        session.step = photo_report.PHOTO_ASK
+        session.draft = json.dumps(draft)
+        db.commit()
+        return _photo_reply(db, session, problem, lang)
+
+    draft["image_url"], draft["image_hash"] = image_url, image_hash
+    return _advance_photo_flow(db, session, draft, lang)
+
+
+def _handle_photo_answer(db: Session, session: ChatSession, text: str, ui_lang: str | None) -> ChatMessageOut:
+    draft = json.loads(session.draft or "{}")
+    lang = draft.get("_lang") or ui_lang or "en"
+    if session.step == photo_report.PHOTO_REVIEW:
+        return _photo_reply(db, session, "photo_review_reminder", lang, draft, review=True)
+    asking = draft.get("_asking")
+    if asking == "photo":
+        return _photo_reply(db, session, "photo_ask_new_photo", lang)
+    if asking:
+        draft = photo_report.apply_answer(asking, text, draft)
+        if asking == "title":
+            draft["description"] = photo_report.compose_description(draft, _user_corpus(db, session))
+    return _advance_photo_flow(db, session, draft, lang)
 
 
 ALLOWED_AUDIO_CONTENT_PREFIXES = ("audio/", "video/webm")  # some browsers tag mic recordings as video/webm

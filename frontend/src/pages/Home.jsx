@@ -6,10 +6,11 @@ import Reveal from '../components/Reveal.jsx';
 import { NAV_HEIGHT } from '../components/Nav.jsx';
 import RwandaPhotos from '../components/RwandaPhotos.jsx';
 import PopularAreas from '../components/PopularAreas.jsx';
+import WhereThingsGetLost from '../components/WhereThingsGetLost.jsx';
 import StatsSection from '../components/StatsSection.jsx';
 import ItemCard from '../components/ItemCard.jsx';
+import HeroIllustration from '../components/HeroIllustration.jsx';
 
-import heroMain from '../assets/images/mizero_homepage_image_assets_crops/hero-main.jpg';
 import catPhone from '../assets/images/mizero_homepage_image_assets_crops/category-phone.jpg';
 import catWallet from '../assets/images/mizero_homepage_image_assets_crops/category-wallet.jpg';
 import catBackpack from '../assets/images/mizero_homepage_image_assets_crops/category-backpack..jpg';
@@ -22,6 +23,11 @@ export default function Home() {
   const navigate = useNavigate();
   const [recent, setRecent] = useState(null);
   const [heroQuery, setHeroQuery] = useState('');
+  // Kigali skyline hero (public/images/hero/). Phones get the 1080px file,
+  // wider screens the 1920px one; if it can't load, the SVG takes over.
+  const [heroFailed, setHeroFailed] = useState(false);
+  const heroPhoto = !heroFailed;
+  const [ctaPhoto, setCtaPhoto] = useState(true);
 
   useEffect(() => {
     api.get('/items').then((res) => setRecent(res.data.slice(0, 6))).catch(() => setRecent([]));
@@ -52,27 +58,45 @@ export default function Home() {
   return (
     <div>
       {/* ===== Hero ===== */}
-      <section className="relative overflow-hidden" style={{ marginTop: -NAV_HEIGHT }}>
-        <div className="absolute inset-0">
-          <img
-            src={heroMain}
-            alt=""
-            className="w-full h-full object-cover object-[68%_center]"
-          />
-          {/* Legibility scrim: strong on the left where text sits, fading
-              toward the subject on the right so the photo stays visible
-              and uncovered. */}
-          <div className="absolute inset-0 bg-gradient-to-r from-white via-white/75 to-white/10 md:via-white/60 md:to-transparent" />
-          {/* Extra band at the very top so the transparent nav stays legible
-              regardless of what's behind it (sky/mountains here). */}
-          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/25 to-transparent" />
-        </div>
+      <section
+        className={`relative overflow-hidden rounded-b-[2rem] md:rounded-b-[3rem] ${heroPhoto ? 'bg-ink' : 'hero-bg'}`}
+        style={{ marginTop: -NAV_HEIGHT }}
+      >
+        {heroPhoto ? (
+          <div className="absolute inset-0">
+            <picture>
+              <source media="(max-width: 767px)" srcSet="/images/hero/kigali-skyline-1080.jpg" />
+              <img
+                src="/images/hero/kigali-skyline-1920.jpg"
+                alt={t('img_hero_skyline_alt')}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                width="1920"
+                height="1075"
+                onError={() => setHeroFailed(true)}
+                className="w-full h-full object-cover object-[72%_center] md:object-center"
+              />
+            </picture>
+            {/* Dark legibility gradient: strongest behind the text on the
+                left, easing off so the photo still reads on the right. */}
+            <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/65 to-ink/15 md:via-ink/55 md:to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink/60 to-transparent" />
+          </div>
+        ) : (
+          <div className="hidden lg:block absolute right-6 xl:right-[max(1.5rem,calc((100vw-72rem)/2))] top-28 w-[44%] max-w-[520px]">
+            <HeroIllustration />
+          </div>
+        )}
+        {/* Extra band at the very top so the transparent nav stays legible
+            regardless of what's behind it. */}
+        <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/30 to-transparent pointer-events-none" />
 
         {/* Floating accents — separate animated elements over the flat
             photo, since the icon cards baked into hero-main.jpg can't move
             on their own. */}
         <span className="hidden sm:block absolute top-24 right-[18%] w-3 h-3 rounded-full bg-hills ring-4 ring-hills/30 animate-pin-pulse" />
-        <div className="hidden sm:flex absolute bottom-[30%] right-[6%] items-center gap-1.5 bg-white/95 backdrop-blur px-3 py-1.5 rounded-full shadow-lg text-xs font-medium text-ink animate-bob">
+        <div className="hidden sm:flex absolute bottom-[30%] right-[6%] items-center gap-1.5 bg-white/95 backdrop-blur px-3 py-1.5 rounded-full shadow-lift text-xs font-semibold text-ink animate-bob">
           <CheckBadgeIcon /> Verified Match
         </div>
         <div className="hidden md:block absolute bottom-8 left-[8%] w-44 h-44 rounded-full bg-hills/25 blur-3xl animate-glow-ring" />
@@ -80,40 +104,40 @@ export default function Home() {
         <div className="relative max-w-6xl mx-auto px-6 pt-32 pb-24 md:pt-36 md:pb-36">
           <div className="max-w-xl">
             <Reveal>
-              <span className="inline-flex items-center gap-1.5 bg-white shadow-sm px-3 py-1.5 rounded-full text-xs font-medium text-ink mb-6">
+              <span className="inline-flex items-center gap-1.5 bg-white border border-line shadow-soft px-3 py-1.5 rounded-full text-xs font-bold text-hills-dark mb-6">
                 <HeartIcon /> {t('hero_pill')}
               </span>
             </Reveal>
 
             <Reveal delay={100}>
-              <h1 className="text-4xl md:text-5xl font-extrabold leading-[1.08] mb-4">
-                <span className="text-ink">{t('hero_line1')}</span><br />
-                <span className="text-hills">{t('hero_line2')}</span>
+              <h1 className="text-4xl md:text-6xl font-extrabold leading-[1.05] mb-5">
+                <span className={heroPhoto ? 'text-white' : 'text-ink'}>{t('hero_line1')}</span><br />
+                <span className={heroPhoto ? 'text-hills-light' : 'text-hills'}>{t('hero_line2')}</span>
               </h1>
             </Reveal>
 
             <Reveal delay={200}>
-              <p className="text-ink/70 max-w-md mb-3 leading-relaxed">{t('hero_sub')}</p>
+              <p className={`text-lg max-w-md mb-3 leading-relaxed ${heroPhoto ? 'text-white/85' : 'text-ink/70'}`}>{t('hero_sub')}</p>
             </Reveal>
 
             <Reveal delay={300}>
-              <p className="text-xs font-semibold uppercase tracking-wider text-ink/50 mb-8 inline-block border-b-2 border-hills pb-1">
+              <p className={`text-xs font-semibold uppercase tracking-wider mb-8 inline-block border-b-2 pb-1 ${heroPhoto ? 'text-white/75 border-hills-light' : 'text-ink/50 border-hills'}`}>
                 {t('hero_tag')}
               </p>
             </Reveal>
 
             <Reveal delay={400}>
-              <form onSubmit={handleHeroSearch} className="flex mb-8 max-w-md">
+              <form onSubmit={handleHeroSearch} className="flex mb-8 max-w-md rounded-xl shadow-soft">
                 <input
                   value={heroQuery}
                   onChange={(e) => setHeroQuery(e.target.value)}
                   placeholder={t('hero_search_placeholder')}
-                  className="flex-1 min-w-0 px-4 py-3 rounded-l-lg border border-ink/15 border-r-0 bg-white text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-hills/40 focus:border-hills transition-shadow"
+                  className="flex-1 min-w-0 px-4 py-3 rounded-l-xl border border-line border-r-0 bg-white text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-hills/40 focus:border-hills transition-shadow"
                 />
                 <button
                   type="submit"
                   aria-label={t('hero_search_btn')}
-                  className="bg-hills hover:bg-hills-light text-white px-5 rounded-r-lg flex items-center justify-center transition-colors active:scale-95"
+                  className="bg-hills hover:bg-hills-dark text-white px-5 rounded-r-xl flex items-center justify-center transition-colors active:scale-95"
                 >
                   <ArrowIcon />
                 </button>
@@ -121,27 +145,33 @@ export default function Home() {
             </Reveal>
 
             <Reveal delay={500}>
-              <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-ink/70">
-                <span className="flex items-center gap-1.5"><ShieldIcon /> {t('trust_safe')}</span>
-                <span className="flex items-center gap-1.5"><BoltIcon /> {t('trust_fast')}</span>
-                <span className="flex items-center gap-1.5"><UsersIcon /> {t('trust_community')}</span>
+              <div className={`flex flex-wrap gap-x-6 gap-y-3 text-sm ${heroPhoto ? 'text-white/85' : 'text-ink/70'}`}>
+                <span className="flex items-center gap-1.5 font-medium"><ShieldIcon /> {t('trust_safe')}</span>
+                <span className="flex items-center gap-1.5 font-medium"><BoltIcon /> {t('trust_fast')}</span>
+                <span className="flex items-center gap-1.5 font-medium"><UsersIcon /> {t('trust_community')}</span>
               </div>
             </Reveal>
           </div>
         </div>
 
-        <p className="hidden md:block absolute bottom-6 right-8 italic text-white/90 text-lg drop-shadow-sm" style={{ fontFamily: 'Georgia, serif' }}>
+        {heroPhoto && (
+          <span className="absolute bottom-6 right-6 md:right-8 z-10 inline-flex items-center gap-1.5 text-[11px] font-semibold text-white bg-ink/55 backdrop-blur px-2.5 py-1 rounded-full">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          {t('place_hero')}
+        </span>
+        )}
+        <p className="hidden md:block absolute bottom-16 right-8 italic text-white/90 text-lg drop-shadow-sm" style={{ fontFamily: 'Georgia, serif' }}>
           {t('hero_caption')}
         </p>
       </section>
 
       {/* ===== Category grid (overlaps the hero bottom edge) ===== */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 -mt-10 md:-mt-14 relative z-10">
-        <div className="bg-white rounded-2xl shadow-xl border border-ink/5 px-5 sm:px-8 py-8 sm:py-10 grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+        <div className="bg-white rounded-3xl shadow-lift border border-line px-5 sm:px-8 py-8 sm:py-10 grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
           {CATEGORY_TILES.map((tile, i) => (
             <Reveal key={tile.title} delay={i * 80}>
               <Link to={tile.href} className="group block">
-                <div className="rounded-xl overflow-hidden h-28 sm:h-32 mb-3 bg-paper transition-shadow group-hover:shadow-lg">
+                <div className="rounded-2xl overflow-hidden h-28 sm:h-32 mb-3 bg-paper shadow-soft transition-shadow group-hover:shadow-lift">
                   <img
                     src={tile.image}
                     alt=""
@@ -149,9 +179,9 @@ export default function Home() {
                   />
                 </div>
                 <div className="transition-transform duration-200 group-hover:-translate-y-1">
-                  <p className="font-semibold text-sm sm:text-base text-ink mb-0.5">{tile.title}</p>
+                  <p className="font-bold text-sm sm:text-base text-ink mb-0.5">{tile.title}</p>
                   <p className="text-xs sm:text-sm text-ink/55 mb-1.5 leading-snug">{tile.desc}</p>
-                  <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-hills">
+                  <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-hills">
                     {tile.linkLabel}
                     <span className="inline-block transition-transform duration-200 group-hover:translate-x-1">→</span>
                   </span>
@@ -170,12 +200,12 @@ export default function Home() {
         />
         <div className="relative max-w-6xl mx-auto px-6 py-4 grid lg:grid-cols-5 gap-12 items-start">
           <Reveal as="div" className="lg:col-span-2">
-            <p className="text-hills font-semibold text-sm mb-3">{t('home_how_label')}</p>
+            <p className="eyebrow mb-3">{t('home_how_label')}</p>
             <h2 className="text-3xl md:text-4xl font-extrabold text-ink leading-tight mb-4">{t('home_how_title')}</h2>
             <p className="text-ink/65 leading-relaxed mb-6 max-w-sm">{t('home_how_desc')}</p>
             <Link
               to="/report"
-              className="inline-block bg-hills text-white px-6 py-3 rounded-lg font-semibold text-sm hover:bg-hills-light hover:shadow-lg hover:scale-[1.03] active:scale-[0.98] transition-all"
+              className="btn-primary !px-6 !py-3 hover:scale-[1.03] active:scale-[0.98]"
             >
               {t('home_how_cta')}
             </Link>
@@ -184,15 +214,15 @@ export default function Home() {
           <div className="lg:col-span-3 grid sm:grid-cols-2 gap-8">
             {STEPS.map((step, i) => (
               <Reveal key={step.n} delay={i * 150}>
-                <div>
+                <div className="card card-hover p-6 h-full relative">
                   <div
-                    className="w-11 h-11 rounded-full bg-hills text-white flex items-center justify-center font-bold mb-3 animate-pop-bounce"
+                    className="w-11 h-11 rounded-2xl bg-gradient-to-br from-hills-light to-hills-dark text-white flex items-center justify-center font-extrabold mb-3 shadow-soft animate-pop-bounce"
                     style={{ '--pop-delay': `${i * 150}ms` }}
                   >
                     {step.n}
                   </div>
                   <div className="text-hills mb-2">{step.icon}</div>
-                  <p className="font-semibold text-ink mb-1">{step.title}</p>
+                  <p className="font-bold text-ink mb-1">{step.title}</p>
                   <p className="text-sm text-ink/60 leading-relaxed">{step.desc}</p>
                 </div>
               </Reveal>
@@ -203,25 +233,26 @@ export default function Home() {
 
       <Reveal as="div" className="mt-16"><StatsSection /></Reveal>
 
-      <div className="border-t border-line" />
       <Reveal as="div"><RwandaPhotos /></Reveal>
+
+      <Reveal as="div"><WhereThingsGetLost /></Reveal>
 
       <div className="border-t border-line" />
       <Reveal as="div"><PopularAreas /></Reveal>
 
       <div className="border-t border-line" />
 
-      <section className="max-w-6xl mx-auto px-6 py-12">
+      <section className="max-w-6xl mx-auto px-6 py-16">
         <Reveal>
           <div className="flex items-baseline justify-between mb-6">
-            <h2 className="text-2xl font-semibold">{t('recent_reports_title')}</h2>
-            <Link to="/search" className="text-sm text-clay hover:underline">{t('browse_all')}</Link>
+            <h2 className="text-3xl font-extrabold">{t('recent_reports_title')}</h2>
+            <Link to="/search" className="text-sm font-semibold text-hills hover:underline">{t('browse_all')}</Link>
           </div>
         </Reveal>
         {recent === null ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="animate-pulse border border-ink/15 bg-cream rounded-lg overflow-hidden">
+              <div key={i} className="animate-pulse card overflow-hidden">
                 <div className="w-full h-36 bg-paper" />
                 <div className="px-4 py-3 space-y-2">
                   <div className="h-3 w-16 bg-paper rounded" />
@@ -232,15 +263,15 @@ export default function Home() {
             ))}
           </div>
         ) : recent.length === 0 ? (
-          <div className="flex flex-col items-center text-center py-14 border border-dashed border-ink/15 rounded-lg">
+          <div className="card flex flex-col items-center text-center py-14">
             <span className="text-4xl mb-3">🗂️</span>
             <p className="text-ink/60 mb-4">{t('nothing_reported')}</p>
-            <Link to="/report#lost" className="bg-hills text-cream px-5 py-2 rounded-lg text-sm font-medium hover:bg-hills-light hover:shadow-md active:scale-[0.98] transition-all">
+            <Link to="/report#lost" className="btn-primary active:scale-[0.98]">
               {t('hero_lost_btn')}
             </Link>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {recent.map((item, i) => (
               <Reveal key={item.id} delay={(i % 3) * 80}>
                 <ItemCard item={item} />
@@ -248,6 +279,36 @@ export default function Home() {
             ))}
           </div>
         )}
+      </section>
+
+      {/* ===== Closing call to action ===== */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-hills to-hills-dark shadow-lift">
+            {ctaPhoto && (
+              <>
+                <img
+                  src="/images/pages/cta-kigali-panorama.jpg"
+                  alt={t('alt_panorama')}
+                  decoding="async"
+                  loading="lazy"
+                  onError={() => setCtaPhoto(false)}
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/60 to-ink/30" />
+                <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 text-[11px] font-semibold text-white bg-ink/55 backdrop-blur px-2.5 py-1 rounded-full">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          {t('place_panorama')}
+        </span>
+              </>
+            )}
+            <div className="relative px-6 py-12 md:p-16 text-center text-white">
+              <h2 className="text-3xl md:text-4xl font-extrabold mb-3">{t('cta_title')}</h2>
+              <p className="text-white/85 mb-7 max-w-lg mx-auto">{t('cta_sub')}</p>
+              <Link to="/report" className="btn bg-white text-hills-dark hover:bg-sun !px-7 !py-3.5 text-base">{t('cta_btn')}</Link>
+            </div>
+          </div>
+        </Reveal>
       </section>
     </div>
   );

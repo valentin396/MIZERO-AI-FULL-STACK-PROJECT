@@ -1,2 +1,18 @@
 .DS_Store
 **/.DS_Store
+backend/.venv/
+.venv/
+
+# Secrets: never commit real env files (backend/.env.example is the template)
+.env
+*.env
+.env.*
+!.env.example
+node_modules/
+dist/
+*.db
+*.zip
+image pack/
+__pycache__/
+**/venv/
+.pytest_cache/

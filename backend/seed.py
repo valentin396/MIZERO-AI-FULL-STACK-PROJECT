@@ -1,13 +1,38 @@
 """Populates a demo user, an admin account, and a realistic set of
 sample reports spanning all five provinces. Run with: python seed.py
 """
+import os
 from datetime import date
+from urllib.parse import urlparse
 from app.database import SessionLocal, Base, engine
 from app.models import User, Item
 from app.auth.jwt import hash_password
 from app.matching.text import build_search_text
 
 Base.metadata.create_all(bind=engine)
+
+# Sample product photos (frontend/public/images/products/) for the demo
+# reports. The frontend shows anything under /images/products/ with a
+# "Sample photo, not the actual item" badge. image_hash is deliberately
+# left empty so these never take part in image matching. Documents and ID
+# cards get no photo. Only ever written to a local database (see below).
+SAMPLE_PHOTO_DIR = "/images/products/"
+SAMPLE_PHOTOS = {
+    "Phone": ["phone-1.jpg", "phone-2.jpg", "phone-3.jpg"],
+    "Wallet": ["wallet-leather.jpg", "wallet-black.jpg"],
+    "Keys": ["keys-and-wallet.jpg"],
+    "Bag": ["sling-bag.jpg", "backpack.jpg"],
+}
+
+
+def _is_local_database() -> bool:
+    host = urlparse(os.getenv("DATABASE_URL", "")).hostname
+    return host in (None, "", "localhost", "127.0.0.1", "::1")
+
+
+def _sample_photo(index: int, category: str):
+    files = SAMPLE_PHOTOS.get(category)
+    return SAMPLE_PHOTO_DIR + files[index % len(files)] if files else None
 
 SAMPLES = [
     dict(status="LOST", category="ID Card", title="National ID lost near Nyabugogo",
@@ -106,6 +131,9 @@ def run():
         existing_titles = {title for (title,) in db.query(Item.title).all()}
         new_samples = [s for s in SAMPLES if s["title"] not in existing_titles]
 
+        use_photos = _is_local_database()
+        photo_for = {s["title"]: _sample_photo(i, s["category"]) for i, s in enumerate(SAMPLES)}
+
         for s in new_samples:
             search_text = build_search_text(s["title"], s["description"], s["category"], s["location"], s["landmark"])
             db.add(Item(
@@ -113,11 +141,25 @@ def run():
                 title=s["title"], description=s["description"],
                 location=s["location"], landmark=s["landmark"],
                 event_date=s["event_date"], search_text=search_text,
+                image_url=photo_for[s["title"]] if use_photos else None,
             ))
+
+        # Give already-seeded demo reports their sample photo too, but never
+        # overwrite a photo someone actually uploaded.
+        backfilled = 0
+        if use_photos:
+            for item in db.query(Item).filter(Item.title.in_(list(photo_for)), Item.image_url.is_(None)).all():
+                if photo_for[item.title]:
+                    item.image_url = photo_for[item.title]
+                    backfilled += 1
+        else:
+            print("DATABASE_URL is not a local database, so sample product photos were NOT added.")
         db.commit()
 
         _seed_matches(db)
 
+        if use_photos:
+            print(f"Sample product photos: set on {backfilled} existing demo report(s) and on new ones.")
         print(f"Seeded {len(new_samples)} new reports ({len(SAMPLES) - len(new_samples)} already present). "
               f"Demo login: demo@mizero.rw / demo1234. Admin login: admin@mizero.rw / admin1234.")
     finally:

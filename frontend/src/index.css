@@ -2,16 +2,52 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  background: #F7FAF8;
-  color: #16241C;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    background: #F5F8F6;
+    color: #12211A;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { letter-spacing: -0.02em; }
+  :focus-visible { outline: 2px solid #15803D; outline-offset: 2px; }
 }
 
-.border {
+@layer components {
+  .card { @apply bg-cream border border-line rounded-2xl shadow-soft; }
+  .card-hover { @apply transition duration-200 hover:-translate-y-0.5 hover:shadow-lift hover:border-hills/30; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-150 disabled:opacity-60; }
+  .btn-primary { @apply btn bg-hills text-white hover:bg-hills-dark shadow-soft; }
+  .btn-dark { @apply btn bg-ink text-white hover:bg-black shadow-soft; }
+  .btn-ghost { @apply btn border border-line bg-white text-ink hover:border-hills hover:text-hills; }
+  .btn-danger { @apply btn border border-clay/40 text-clay hover:bg-clay hover:text-white; }
+  .eyebrow { @apply text-xs font-bold uppercase tracking-[0.14em] text-hills; }
+  .input { @apply w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm focus:border-hills focus:outline-none focus:ring-2 focus:ring-hills/20; }
+}
+
+/* Default rounding + soft shadow for any bordered box that doesn't set its
+   own. Wrapped in :where() so it has zero specificity: an explicit
+   rounded-* or shadow-* utility on the same element always wins, which the
+   old plain `.border` rule prevented (it overrode rounded-full pills). */
+:where(.border) {
   border-radius: 0.75rem;
   box-shadow: 0 1px 2px rgba(16, 36, 24, 0.04), 0 1px 8px rgba(16, 36, 24, 0.04);
 }
+
+.rw-stripes { background: linear-gradient(90deg, #00A1DE 0 34%, #FAD201 34% 67%, #20603D 67% 100%); }
+.hero-bg {
+  background:
+    radial-gradient(900px 420px at 85% -10%, rgba(34,197,94,.20), transparent 60%),
+    radial-gradient(700px 380px at -10% 10%, rgba(250,210,1,.16), transparent 60%),
+    radial-gradient(600px 300px at 60% 110%, rgba(0,161,222,.10), transparent 60%);
+}
+.scroll-soft::-webkit-scrollbar { width: 8px; }
+.scroll-soft::-webkit-scrollbar-thumb { background: #cfd8d3; border-radius: 8px; }
+.chat-bg { background-color: #EEF3F0; background-image: radial-gradient(#dfe7e2 1px, transparent 1px); background-size: 18px 18px; }
+.typing span { animation: dots 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: .2s; }
+.typing span:nth-child(3) { animation-delay: .4s; }
 
 @keyframes float {
   0%, 100% { transform: translateY(0); }

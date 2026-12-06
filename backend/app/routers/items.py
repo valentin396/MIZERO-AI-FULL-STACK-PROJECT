@@ -1,9 +1,10 @@
 import json
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from typing import Optional
 from app.database import get_db
-from app.models import User, Item
+from app.models import User, Item, Match, Notification
 from app.schemas import ItemCreate, ItemOut, ItemUpdate
 from app.deps import get_current_user
 from app.matching.text import build_search_text, tokenize
@@ -98,8 +99,12 @@ def get_item(item_id: int, db: Session = Depends(get_db)):
 
     suggestions = []
     for m in matches:
+        if m.status == "closed":
+            continue  # the other report was deleted
         other_id = m.found_item_id if m.lost_item_id == item_id else m.lost_item_id
         other = db.query(Item).filter(Item.id == other_id).first()
+        if not other:
+            continue
         suggestions.append({"match_id": m.id, "score": m.final_score, "status": m.status, "item": other})
 
     return {"item": item, "suggestions": suggestions}
@@ -127,6 +132,32 @@ def update_item(item_id: int, payload: ItemUpdate, db: Session = Depends(get_db)
         _run_matching(db)
 
     return item
+
+
+@router.delete("/{item_id}")
+def delete_item(item_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """Soft delete: the row, its photo (Cloudinary or local) and its chats are
+    kept so a mistake can be undone, but the item disappears everywhere."""
+    item = (db.query(Item).execution_options(include_deleted=True)
+              .filter(Item.id == item_id).first())
+    if not item or item.deleted_at is not None:
+        raise HTTPException(status_code=404, detail="Not found")
+    if item.user_id != user.id and user.role != "admin":
+        raise HTTPException(status_code=403, detail="You can only delete your own reports.")
+
+    item.deleted_at = datetime.now(timezone.utc)
+
+    # Matches involving it are closed (hidden from both users' match lists,
+    # and their chats become read-only); notifications about them go away.
+    matches = db.query(Match).filter((Match.lost_item_id == item_id) | (Match.found_item_id == item_id)).all()
+    match_ids = [m.id for m in matches]
+    for m in matches:
+        m.status = "closed"
+    if match_ids:
+        db.query(Notification).filter(Notification.match_id.in_(match_ids)).delete(synchronize_session=False)
+
+    db.commit()
+    return {"id": item_id, "deleted": True, "closed_matches": len(match_ids)}
 
 
 def _run_matching(db: Session):

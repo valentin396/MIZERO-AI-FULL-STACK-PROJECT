@@ -7,7 +7,7 @@ from sqlalchemy import inspect, text
 
 from app.database import Base, engine
 from app.llm_chat import is_llm_available
-from app.routers import auth, items, matches, chat, notifications, upload, rwanda, dashboard, admin, verification
+from app.routers import auth, items, matches, chat, notifications, upload, rwanda, dashboard, admin, verification, messages
 
 # Without this, our own loggers (mizero.chat, mizero.llm_chat, mizero.startup)
 # are silent by default — the root logger's default level is WARNING and
@@ -35,6 +35,11 @@ def _add_missing_columns():
         if "verification_questions" not in existing:
             with engine.begin() as conn:
                 conn.execute(text("ALTER TABLE items ADD COLUMN verification_questions TEXT"))
+        # Soft delete. Nullable with no default, so on Postgres/Neon this is a
+        # metadata-only change: instant, no table rewrite, existing rows NULL.
+        if "deleted_at" not in existing:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE items ADD COLUMN deleted_at TIMESTAMP WITH TIME ZONE"))
 
     if "chat_sessions" in table_names:
         existing = {c["name"] for c in inspector.get_columns("chat_sessions")}
@@ -69,6 +74,7 @@ app.include_router(rwanda.router)
 app.include_router(dashboard.router)
 app.include_router(admin.router)
 app.include_router(verification.router)
+app.include_router(messages.router)
 
 _startup_logger = logging.getLogger("mizero.startup")
 if is_llm_available():

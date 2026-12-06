@@ -48,26 +48,32 @@ export default function SearchPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-6 py-12">
-      <h1 className="text-3xl font-semibold mb-6">{t('search_title')}</h1>
-      <div className="flex flex-wrap gap-3 mb-8">
+    <div>
+      <div className="hero-bg border-b border-line">
+        <div className="max-w-6xl mx-auto px-6 py-10">
+      <p className="eyebrow mb-1">{t('nav_browse')}</p>
+      <h1 className="text-3xl font-extrabold mb-5">{t('search_title')}</h1>
+      <div className="card p-3 flex flex-wrap gap-3">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('search_placeholder')}
-          className="flex-1 min-w-[220px] border border-ink/20 rounded-lg px-4 py-2 text-sm bg-cream focus:outline-none focus:ring-2 focus:ring-clay/40 focus:border-clay" />
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className="border border-ink/20 rounded-lg px-3 py-2 text-sm bg-cream focus:outline-none focus:ring-2 focus:ring-clay/40 focus:border-clay">
+          className="input flex-1 min-w-[220px]" />
+        <select value={status} onChange={(e) => setStatus(e.target.value)} className="input !w-auto">
           <option value="">{t('all_statuses')}</option>
           <option value="LOST">{t('filter_lost')}</option>
           <option value="FOUND">{t('filter_found')}</option>
           <option value="RECOVERED">{t('stat_recovered')}</option>
         </select>
-        <select value={category} onChange={(e) => setCategory(e.target.value)} className="border border-ink/20 rounded-lg px-3 py-2 text-sm bg-cream focus:outline-none focus:ring-2 focus:ring-clay/40 focus:border-clay">
+        <select value={category} onChange={(e) => setCategory(e.target.value)} className="input !w-auto">
           <option value="">{t('all_categories')}</option>
           {categories.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
       </div>
+        </div>
+      </div>
+      <div className="max-w-6xl mx-auto px-6 py-10">
       {loading || items === null ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {[0, 1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="animate-pulse border border-ink/15 bg-cream rounded-lg overflow-hidden">
+            <div key={i} className="animate-pulse card overflow-hidden">
               <div className="w-full h-36 bg-paper" />
               <div className="px-4 py-3 space-y-2">
                 <div className="h-3 w-16 bg-paper rounded" />
@@ -78,22 +84,23 @@ export default function SearchPage() {
           ))}
         </div>
       ) : items.length === 0 ? (
-        <div className="flex flex-col items-center text-center py-14 border border-dashed border-ink/15 rounded-lg">
+        <div className="card flex flex-col items-center text-center py-14">
           <span className="text-4xl mb-3">🔍</span>
-          <p className="text-ink/60 mb-4">{t('no_results')}</p>
+          <p className="font-semibold text-ink/70 mb-4">{t('no_results')}</p>
           {hasFilters && (
-            <button onClick={clearFilters} className="border border-ink/20 px-5 py-2 rounded-lg text-sm font-medium hover:border-clay hover:text-clay transition-colors">
+            <button onClick={clearFilters} className="btn-ghost">
               Clear filters
             </button>
           )}
         </div>
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {items.map((item) => (
             <ItemCard key={item.id} item={item} />
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }
