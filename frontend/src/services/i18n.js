@@ -238,6 +238,7 @@ export const TRANSLATIONS = {
   where_lost_title: { en: 'Where things get lost', rw: 'Aho ibintu bikunze gutakarira', fr: 'Où les objets se perdent' },
   where_lost_sub: { en: 'Busy bus parks, stops and streets: the places most reports come from.', rw: "Gare za bisi, aho bategera imodoka n'imihanda yuzuye abantu: aho raporo nyinshi zituruka.", fr: "Gares routières, arrêts et rues animées : c'est de là que viennent la plupart des signalements." },
   area_reports: { en: '{n} reports', rw: 'Raporo {n}', fr: '{n} signalements' },
+  area_reports_one: { en: '{n} report', rw: 'Raporo {n}', fr: '{n} signalement' },
   place_nyabugogo: { en: 'Nyabugogo bus park', rw: 'Gare ya Nyabugogo', fr: 'Gare routière de Nyabugogo' },
   place_downtown_terminal: { en: 'Downtown bus terminal, Kigali', rw: 'Gare ya bisi yo mu mujyi rwagati, Kigali', fr: 'Terminal de bus du centre-ville, Kigali' },
   place_city_bus_stop: { en: 'City bus stop, Kigali', rw: 'Aho bategera bisi, Kigali', fr: 'Arrêt de bus, Kigali' },

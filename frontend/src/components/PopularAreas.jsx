@@ -54,7 +54,7 @@ export default function PopularAreas() {
                 <div className="flex-1 h-2 bg-paper rounded-full overflow-hidden">
                   <div className="h-full bg-hills rounded-full" style={{ width: `${(a.count / max) * 100}%` }} />
                 </div>
-                <span className="text-sm font-semibold text-ink/70 shrink-0">{t('area_reports').replace('{n}', a.count)}</span>
+                <span className="text-sm font-semibold text-ink/70 shrink-0">{(a.count === 1 ? t('area_reports_one') : t('area_reports')).replace('{n}', a.count)}</span>
               </div>
             </div>
           );
