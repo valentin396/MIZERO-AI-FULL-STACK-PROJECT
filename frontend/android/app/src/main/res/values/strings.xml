@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MIZERO</string>
+    <string name="title_activity_main">MIZERO</string>
+    <string name="package_name">com.mizero.app</string>
+    <string name="custom_url_scheme">com.mizero.app</string>
+</resources>

@@ -1,0 +1,78 @@
+name: Android build
+
+# Builds the MIZERO Android app in the cloud, so you do not need Android Studio.
+#  - Always: an installable test APK (debug).
+#  - If the signing secrets are set: a signed release APK and the .aab file for Google Play.
+# Run it from GitHub: Actions > Android build > Run workflow.
+on:
+  workflow_dispatch:
+  push:
+    branches: [mobile-app]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      MIZERO_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Android SDK 36
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+
+      - run: npm ci
+      - name: Build the web app and copy it into the Android project
+        run: npm run build:mobile
+
+      - name: Test APK (debug)
+        working-directory: frontend/android
+        run: ./gradlew assembleDebug
+
+      - name: Check whether signing secrets exist
+        id: sign
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS" ]; then echo "have=true" >> "$GITHUB_OUTPUT"; else echo "have=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Signed release (APK + AAB)
+        if: steps.sign.outputs.have == 'true'
+        working-directory: frontend/android
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          MIZERO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          MIZERO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          MIZERO_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          export MIZERO_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
+          ./gradlew bundleRelease assembleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mizero-debug-apk
+          path: frontend/android/app/build/outputs/apk/debug/*.apk
+
+      - uses: actions/upload-artifact@v4
+        if: steps.sign.outputs.have == 'true'
+        with:
+          name: mizero-release
+          path: |
+            frontend/android/app/build/outputs/bundle/release/*.aab
+            frontend/android/app/build/outputs/apk/release/*.apk

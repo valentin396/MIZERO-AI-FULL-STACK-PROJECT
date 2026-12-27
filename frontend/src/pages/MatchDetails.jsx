@@ -115,7 +115,7 @@ export default function MatchDetails() {
           ) : match.status === 'confirmed' && match.verification?.required ? (
             <VerificationPanel matchId={id} onChange={() => refresh()} />
           ) : match.status === 'confirmed' ? (
-            <p className="text-sm text-ink/50">Loading contact details…</p>
+            <p className="text-sm text-ink/50">Phone and email stay hidden. Use the private chat to arrange the handover.</p>
           ) : (
             <div className="flex flex-wrap gap-3">
               <button onClick={() => act('confirmed')} disabled={saving}

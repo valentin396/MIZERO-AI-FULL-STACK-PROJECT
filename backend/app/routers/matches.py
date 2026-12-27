@@ -3,7 +3,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.models import User, Item, Match, Notification, OwnershipVerification
+from app.models import User, Item, Match, Notification, OwnershipVerification, ChatVerification
 from app.schemas import MatchStatusUpdate
 from app.deps import get_current_user, get_current_user_optional
 from app.routers.verification import compute_verification
@@ -44,7 +44,11 @@ def get_match(match_id: int, db: Session = Depends(get_db), user: Optional[User]
     contact = None
     if user and user.id in (lost.user_id, found.user_id):
         verification = compute_verification(db, m.id)
-        if m.status == "confirmed" and verification["passed"]:
+        # Phone and email are released only after the finder has accepted the
+        # owner's answers (the same moment the private chat opens). Reports
+        # without security questions keep using the in-app chat instead.
+        gate = db.query(ChatVerification).filter(ChatVerification.match_id == m.id).first()
+        if m.status == "confirmed" and gate is not None and gate.status == "accepted":
             other_user_id = found.user_id if user.id == lost.user_id else lost.user_id
             other = db.query(User).filter(User.id == other_user_id).first()
             contact = {"name": other.name, "phone": other.phone, "email": other.email}

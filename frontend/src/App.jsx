@@ -13,6 +13,7 @@ import HowItWorks from './pages/HowItWorks.jsx';
 import Contact from './pages/Contact.jsx';
 import Privacy from './pages/Privacy.jsx';
 import Terms from './pages/Terms.jsx';
+import DeleteAccount from './pages/DeleteAccount.jsx';
 import SearchPage from './pages/SearchPage.jsx';
 import ItemDetail from './pages/ItemDetail.jsx';
 import MatchDetails from './pages/MatchDetails.jsx';
@@ -52,6 +53,7 @@ export default function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
+            <Route path="/delete-account" element={<DeleteAccount />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/items/:id" element={<ItemDetail />} />
             <Route path="/matches/:id" element={<MatchDetails />} />
