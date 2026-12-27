@@ -53,7 +53,13 @@ def reports_over_time(db: Session = Depends(get_db), _admin: User = Depends(get_
 
 @router.get("/users")
 def list_users(db: Session = Depends(get_db), _admin: User = Depends(get_current_admin)):
-    return db.query(User).order_by(User.created_at.desc()).limit(200).all()
+    users = db.query(User).order_by(User.created_at.desc()).limit(200).all()
+    # explicit fields: never send password_hash
+    return [
+        {"id": u.id, "name": u.name, "email": u.email, "phone": u.phone,
+         "role": u.role, "created_at": u.created_at}
+        for u in users
+    ]
 
 
 @router.get("/items")

@@ -13,6 +13,19 @@ export default function Privacy() {
         photo.
       </p>
       <p className="text-ink/70 leading-relaxed mb-4">
+        <strong className="text-ink">Services that help us run MIZERO.</strong> Photos you upload
+        are stored with Cloudinary. The text of your chat messages, and voice messages if you use
+        the microphone button, are sent to OpenAI so the assistant can understand them and turn
+        speech into text. Reports and accounts are stored in a PostgreSQL database hosted on Neon,
+        and the app runs on Vercel and Render. We do not sell your data and we do not use
+        advertising or analytics trackers.
+      </p>
+      <p className="text-ink/70 leading-relaxed mb-4">
+        <strong className="text-ink">Camera, photos and microphone.</strong> The mobile app asks
+        for camera, photo and microphone access only when you choose to add a photo or record a
+        voice message. You can refuse, and the rest of the app still works.
+      </p>
+      <p className="text-ink/70 leading-relaxed mb-4">
         <strong className="text-ink">Passwords.</strong> Your password is never stored in plain
         text. It's hashed with bcrypt before it touches our database, so even we can't read it
         back.
@@ -29,16 +42,17 @@ export default function Privacy() {
       </p>
       <p className="text-ink/70 leading-relaxed mb-4">
         <strong className="text-ink">Cookies and local storage.</strong> MIZERO doesn't use
-        third-party tracking or advertising cookies. Your browser's local storage is used only to
+        third-party tracking or advertising cookies. Your browser's (or the app's) local storage is used only to
         keep you signed in and to remember your preferred language — nothing here is sold or
         shared with advertisers.
       </p>
       <p className="text-ink/70 leading-relaxed mb-4">
-        <strong className="text-ink">Deleting your data.</strong> You can request that your
-        account and report data be deleted at any time via the{' '}
-        <a href="/contact" className="text-clay hover:underline">contact page</a>. We'll remove
-        it within a reasonable time, except where a report is still tied to an active match
-        another user is relying on.
+        <strong className="text-ink">Deleting your data.</strong> You can delete your account and
+        all report, match and message data yourself in the app or on the website, under Dashboard →
+        Settings → Delete my account. Step-by-step help is on the{' '}
+        <a href="/delete-account" className="text-clay hover:underline">account deletion page</a>.
+        If you cannot sign in, ask us via the{' '}
+        <a href="/contact" className="text-clay hover:underline">contact page</a>.
       </p>
       <p className="text-ink/70 leading-relaxed">
         This project was built for academic purposes. If you have questions about your data,

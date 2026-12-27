@@ -4,6 +4,7 @@ conversational path (app/llm_chat.py). Keeping this logic in one place means
 a report created via a button-driven flow and one created via free-form
 conversation with the AI end up identical rows in the database.
 """
+import re
 from datetime import datetime
 
 from sqlalchemy.orm import Session
@@ -12,15 +13,47 @@ from app.matching.text import build_search_text, tokenize
 from app.models import Item
 
 
-def parse_event_date(text: str | None):
+_DATE_FORMATS = (
+    "%Y-%m-%d", "%d/%m/%Y", "%m/%d/%Y", "%d-%m-%Y", "%d.%m.%Y", "%Y/%m/%d",
+    "%d %B %Y", "%d %b %Y", "%B %d, %Y", "%b %d, %Y", "%B %d %Y", "%b %d %Y",
+)
+_WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+
+
+def parse_event_date(text: str | None, today=None):
+    """Turn what the user or the model wrote into a date.
+
+    Handles ISO dates, common written formats, and words such as "yesterday",
+    "last night", "3 days ago" and "last Monday". Only when nothing can be
+    understood does it fall back to today."""
+    from datetime import timedelta
+    today = today or datetime.utcnow().date()
     if not text:
-        return datetime.utcnow().date()
-    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%m/%d/%Y"):
+        return today
+    raw = text.strip()
+    low = raw.lower()
+    if low[:10].count("-") == 2:  # 2026-12-05T18:30:00 and similar
         try:
-            return datetime.strptime(text.strip(), fmt).date()
+            return datetime.strptime(low[:10], "%Y-%m-%d").date()
+        except ValueError:
+            pass
+    for fmt in _DATE_FORMATS:
+        try:
+            return datetime.strptime(raw, fmt).date()
         except ValueError:
             continue
-    return datetime.utcnow().date()
+    if any(w in low for w in ("yesterday", "last night", "hier", "ejo")):
+        return today - timedelta(days=1)
+    m = re.search(r"(\d+)\s*(day|days|jour|jours)\s*ago", low)
+    if m:
+        return today - timedelta(days=int(m.group(1)))
+    if "last week" in low:
+        return today - timedelta(days=7)
+    for i, name in enumerate(_WEEKDAYS):
+        if name in low:
+            back = (today.weekday() - i) % 7 or 7
+            return today - timedelta(days=back)
+    return today
 
 
 def create_item_from_draft(db: Session, user_id: int, draft: dict) -> Item:

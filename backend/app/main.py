@@ -52,7 +52,11 @@ _add_missing_columns()
 
 app = FastAPI(title="MIZERO API", version="1.0.0")
 
-origins = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
+# The Android and iOS apps (Capacitor) call the API from these built-in origins.
+for _mobile_origin in ("https://localhost", "capacitor://localhost"):
+    if _mobile_origin not in origins:
+        origins.append(_mobile_origin)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
